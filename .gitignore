@@ -1,0 +1,9 @@
+# Ignore raw video exports
+*.webm
+*.mp4
+*.mov
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+desktop.ini

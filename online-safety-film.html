@@ -1,0 +1,3283 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>درع الأمان الرقمي — فيلم كرتوني تعليمي قصير (16:9 • 24fps)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-page: #f3ede0;
+      --bg-panel: #fbf7ee;
+      --ink: #22444d;
+      --ink-soft: #517078;
+      --teal: #238c84;
+      --teal-soft: #d7efec;
+      --sky: #5ea6c8;
+      --amber: #e89b3c;
+      --border: #dfd3bc;
+      --shadow: 0 22px 55px rgba(34, 68, 77, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(154, 215, 209, 0.35), transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(253, 230, 177, 0.4), transparent 50%),
+        var(--bg-page);
+      color: var(--ink);
+      font-family: 'Tajawal', 'Segoe UI', Tahoma, Arial, sans-serif;
+    }
+
+    body.bare-mode {
+      background: #faf5ea;
+      overflow: hidden;
+      margin: 0;
+      padding: 0;
+    }
+
+    body.bare-mode .studio-shell {
+      padding: 0;
+      max-width: none;
+      gap: 0;
+    }
+
+    body.bare-mode .topbar,
+    body.bare-mode .controls-card,
+    body.bare-mode .chapters-strip,
+    body.bare-mode .export-status,
+    body.bare-mode .play-overlay {
+      display: none !important;
+    }
+
+    body.bare-mode .stage-wrap {
+      border-radius: 0;
+      box-shadow: none;
+      border: none;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    .studio-shell {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 20px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #2b9b92 0%, #5ea6c8 100%);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 18px rgba(35, 140, 132, 0.25);
+      flex-shrink: 0;
+    }
+
+    .title-block h1 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    .title-block p {
+      font-size: 0.88rem;
+      color: var(--ink-soft);
+      margin-top: 2px;
+    }
+
+    .meta-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .meta-pill {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+      direction: ltr;
+    }
+
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 22px;
+      overflow: hidden;
+      background: #faf5ea;
+      border: 1px solid rgba(223, 211, 188, 0.9);
+      box-shadow: var(--shadow);
+    }
+
+    canvas#filmCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+    }
+
+    .play-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle, rgba(250, 245, 234, 0.14) 0%, rgba(26, 56, 68, 0.24) 100%);
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+      cursor: pointer;
+      z-index: 4;
+    }
+
+    .play-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .play-circle {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 252, 244, 0.92);
+      background: linear-gradient(135deg, rgba(43, 155, 146, 0.94), rgba(232, 155, 60, 0.94));
+      box-shadow: 0 18px 40px rgba(24, 58, 66, 0.28);
+      display: grid;
+      place-items: center;
+      transition: transform 0.25s ease;
+    }
+
+    .play-overlay:hover .play-circle {
+      transform: scale(1.07);
+    }
+
+    .play-circle svg {
+      width: 34px;
+      height: 34px;
+      margin-right: -4px;
+    }
+
+    .controls-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 16px 14px;
+      box-shadow: 0 10px 28px rgba(34, 68, 77, 0.07);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .timeline-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      direction: ltr;
+    }
+
+    .time-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+      font-variant-numeric: tabular-nums;
+      min-width: 44px;
+      text-align: center;
+    }
+
+    .scrubber-wrap {
+      position: relative;
+      flex: 1;
+      height: 22px;
+      display: flex;
+      align-items: center;
+    }
+
+    .scrubber {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: linear-gradient(
+        to right,
+        var(--teal) 0%,
+        var(--teal) var(--progress, 0%),
+        #e4dac6 var(--progress, 0%),
+        #e4dac6 100%
+      );
+      outline: none;
+      cursor: pointer;
+    }
+
+    .scrubber::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fffdf8;
+      border: 3px solid var(--teal);
+      box-shadow: 0 2px 8px rgba(34, 68, 77, 0.25);
+      cursor: pointer;
+    }
+
+    .scrubber::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fffdf8;
+      border: 3px solid var(--teal);
+      box-shadow: 0 2px 8px rgba(34, 68, 77, 0.25);
+      cursor: pointer;
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button.ctrl-btn, a.ctrl-btn {
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: #fffdf9;
+      color: var(--ink);
+      padding: 7px 13px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    button.ctrl-btn:hover, a.ctrl-btn:hover {
+      background: #f2f9f8;
+      border-color: #96cec9;
+      transform: translateY(-1px);
+    }
+
+    button.ctrl-btn.primary {
+      background: linear-gradient(135deg, #238c84 0%, #2c9ea5 100%);
+      border-color: #1f7b74;
+      color: #fffdf9;
+    }
+
+    button.ctrl-btn.primary:hover {
+      background: linear-gradient(135deg, #1d7a73 0%, #258d94 100%);
+    }
+
+    button.ctrl-btn.active {
+      background: var(--teal-soft);
+      border-color: #6ab9b2;
+      color: #145954;
+    }
+
+    button.ctrl-btn.export-btn {
+      background: linear-gradient(135deg, #e89b3c 0%, #d8832c 100%);
+      border-color: #c97723;
+      color: #fffdf8;
+    }
+
+    button.ctrl-btn.export-btn:disabled {
+      opacity: 0.65;
+      cursor: wait;
+      transform: none;
+    }
+
+    .chapters-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+      gap: 8px;
+    }
+
+    .chapter-chip {
+      font-family: inherit;
+      text-align: right;
+      background: rgba(255, 253, 249, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 8px 11px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .chapter-chip:hover {
+      border-color: #8cc9c4;
+      background: #f3fbfa;
+    }
+
+    .chapter-chip.current {
+      border-color: var(--teal);
+      background: #e4f5f3;
+      box-shadow: 0 4px 12px rgba(35, 140, 132, 0.14);
+    }
+
+    .chapter-chip small {
+      font-size: 0.72rem;
+      color: var(--ink-soft);
+      direction: ltr;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chapter-chip span {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .export-status {
+      min-height: 22px;
+      font-size: 0.84rem;
+      color: var(--teal);
+      font-weight: 700;
+      text-align: center;
+    }
+
+    @media (max-width: 720px) {
+      .studio-shell {
+        padding: 12px;
+      }
+      .title-block h1 {
+        font-size: 1.05rem;
+      }
+      .play-circle {
+        width: 68px;
+        height: 68px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="studio-shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-badge" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+            <path d="M16 4l10 4.2v7.2c0 6.5-4.3 10.9-10 12.6C10.3 26.3 6 21.9 6 15.4V8.2L16 4z" fill="#FFFDF7" fill-opacity="0.92"/>
+            <circle cx="16" cy="14.5" r="3.6" fill="#F2B149"/>
+          </svg>
+        </div>
+        <div class="title-block">
+          <h1>درع الأمان الرقمي — فيلم تعليمي قصير</h1>
+          <p>قصة مصوّرة دافئة للأطفال (7–12 سنة) حول الأمان على الإنترنت والتوازن الرقمي</p>
+        </div>
+      </div>
+      <div class="meta-pills">
+        <span class="meta-pill">16:9 • 1920×1080</span>
+        <span class="meta-pill">24 fps</span>
+        <span class="meta-pill">01:18</span>
+        <span class="meta-pill">RTL Safe Zone</span>
+      </div>
+    </header>
+
+    <div class="stage-wrap" id="stageWrap">
+      <canvas id="filmCanvas" width="1920" height="1080" aria-label="فيلم كرتوني تعليمي عن الأمان الرقمي"></canvas>
+      <div class="play-overlay" id="playOverlay" role="button" tabindex="0" aria-label="تشغيل الفيلم">
+        <div class="play-circle">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M11 8.5l14 7.5-14 7.5V8.5z" fill="#FFFDF8" stroke="#FFFDF8" stroke-width="1.6" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <section class="controls-card" aria-label="أدوات التحكم بالفيلم">
+      <div class="timeline-row">
+        <span class="time-label" id="currentTimeLabel">00:00</span>
+        <div class="scrubber-wrap">
+          <input type="range" id="scrubber" class="scrubber" min="0" max="78" step="0.0416667" value="0" aria-label="شريط تقدم الفيلم" />
+        </div>
+        <span class="time-label" id="totalTimeLabel">01:18</span>
+      </div>
+      <div class="controls-row">
+        <div class="btn-group">
+          <button type="button" class="ctrl-btn primary" id="playBtn">▶ تشغيل</button>
+          <button type="button" class="ctrl-btn" id="restartBtn">↺ إعادة</button>
+          <button type="button" class="ctrl-btn active" id="soundBtn">🔊 الصوت</button>
+          <button type="button" class="ctrl-btn" id="captionsBtn">💬 الترجمة العربية (RTL)</button>
+          <button type="button" class="ctrl-btn" id="safeZoneBtn">▭ منطقة الأمان</button>
+          <button type="button" class="ctrl-btn" id="fullscreenBtn">⛶ ملء الشاشة</button>
+        </div>
+        <div class="btn-group">
+          <button type="button" class="ctrl-btn" id="downloadVttBtn">↓ VTT</button>
+          <button type="button" class="ctrl-btn" id="downloadSrtBtn">↓ SRT</button>
+          <button type="button" class="ctrl-btn export-btn" id="exportWebmBtn">⏺ تصدير فيديو WebM</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="chapters-strip" id="chaptersStrip" aria-label="فصول القصة"></div>
+    <div class="export-status" id="exportStatus" aria-live="polite"></div>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    // =========================================================================
+    // Constants & Configuration
+    // =========================================================================
+    const W = 1920;
+    const H = 1080;
+    const FPS = 24;
+    const DURATION = 78.0; // seconds (1,872 frames at 24fps)
+
+    const PALETTE = {
+      cream: '#FAF5EA',
+      creamWarm: '#F4ECDC',
+      wallTop: '#DCEEF5',
+      wallBot: '#C4E1EB',
+      wainscot: '#F3ECE0',
+      wainscotLine: '#E2D6C2',
+      floorTop: '#E2C69C',
+      floorBot: '#CCA877',
+      floorLine: '#BE9867',
+      tealDark: '#1C6F6B',
+      teal: '#2E9891',
+      tealSoft: '#6AB8B2',
+      tealPale: '#BFE4DF',
+      skyBlue: '#79B8D7',
+      skySoft: '#CBE5F1',
+      skyDeep: '#3A587B',
+      skyDusk: '#576C94',
+      amber: '#F1AE47',
+      amberBright: '#FBD98C',
+      amberDeep: '#CC7D2D',
+      coralSoft: '#E99B88',
+      lavenderSoft: '#A9A2CD',
+      slateInk: '#25444E',
+      skinSami: '#EBC29B',
+      skinShadow: '#DCA97F',
+      hair: '#4A362C',
+      hairSoft: '#634A3C',
+      cheek: '#EAA391',
+      catGinger: '#E5A15C',
+      catCream: '#F7E3C5',
+      catDark: '#C67B39',
+      sageLight: '#A8D6A5',
+      sageMid: '#88C194',
+      sageDark: '#5E9F80',
+      sunCream: '#FFF8E2'
+    };
+
+    const CHAPTERS = [
+      { id: 'intro',   start: 0,  end: 15, label: 'استكشاف بفضول',      time: '00:00' },
+      { id: 'masks',   start: 15, end: 24, label: 'أقنعة النوافذ',       time: '00:15' },
+      { id: 'lure',    start: 24, end: 32, label: 'طُعم الخداع',         time: '00:24' },
+      { id: 'shadows', start: 32, end: 40, label: 'غيوم التنمر',         time: '00:32' },
+      { id: 'fatigue', start: 40, end: 47, label: 'تعب الشاشة',          time: '00:40' },
+      { id: 'shield',  start: 47, end: 56, label: 'درع الأمان مع الأهل', time: '00:47' },
+      { id: 'privacy', start: 56, end: 64, label: 'الخصوصية والغرباء',   time: '00:56' },
+      { id: 'sun',     start: 64, end: 78, label: 'الخروج إلى الشمس',    time: '01:04' }
+    ];
+
+    const CAPTIONS_AR = [
+      { start: 1.0,  end: 5.5,  text: 'في بيتٍ هادئٍ ودافئ، يستكشف سامي عالمه الرقمي بفضول.' },
+      { start: 6.5,  end: 14.0, text: 'خلف هذه الشاشة ألعابٌ جميلةٌ وقصصٌ ممتعة… لكن هناك أموراً يجب الانتباه لها.' },
+      { start: 16.0, end: 23.0, text: 'أحياناً تظهر نوافذُ غريبةٌ وأقنعةٌ لا نعرف من يختبئ خلفها.' },
+      { start: 24.8, end: 31.5, text: 'وقد تبدو بعض الهدايا والرسائل لامعة… لكنها قد تكون طُعماً لخداعنا.' },
+      { start: 32.8, end: 39.5, text: 'الكلمات القاسية في الإنترنت تشبه غيوماً مظلمة، لكننا لسنا مضطرين لمواجهتها وحدنا.' },
+      { start: 40.6, end: 46.5, text: 'والجلوس الطويل أمام الشاشة يتعب عيوننا ويسرق وقت راحتنا.' },
+      { start: 48.0, end: 55.0, text: 'حين نطلب مساعدة أهلنا، نشغّل معاً درع الأمان الذي يحمينا.' },
+      { start: 56.2, end: 63.2, text: 'نضبط إعدادات الخصوصية، ونتجاهل الغرباء بهدوء وثقة.' },
+      { start: 64.8, end: 73.2, text: 'ثم نضع الجهاز جانباً، ونخرج لنستمتع بالشمس واللعب في الهواء الطلق!' },
+      { start: 74.0, end: 77.2, text: 'أمانك الرقمي حقٌ لك… استمتع بعالمك بوعيٍ وتوازن.' }
+    ];
+
+    // =========================================================================
+    // Math & Easing Helpers
+    // =========================================================================
+    const clamp = (v, min = 0, max = 1) => Math.max(min, Math.min(max, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const smoothstep = (e0, e1, x) => {
+      const t = clamp((x - e0) / (e1 - e0));
+      return t * t * (3 - 2 * t);
+    };
+    const easeInOutCubic = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+    const easeOutBack = (t) => {
+      const c1 = 1.70158;
+      const c3 = c1 + 1;
+      return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+    };
+    const hexToRgb = (hex) => {
+      const h = hex.replace('#', '');
+      return [
+        parseInt(h.slice(0, 2), 16),
+        parseInt(h.slice(2, 4), 16),
+        parseInt(h.slice(4, 6), 16)
+      ];
+    };
+    const mixHex = (a, b, t) => {
+      const A = hexToRgb(a);
+      const B = hexToRgb(b);
+      const k = clamp(t);
+      const r = Math.round(lerp(A[0], B[0], k));
+      const g = Math.round(lerp(A[1], B[1], k));
+      const bl = Math.round(lerp(A[2], B[2], k));
+      return `rgb(${r},${g},${bl})`;
+    };
+    const rgba = (hex, a) => {
+      const [r, g, b] = hexToRgb(hex);
+      return `rgba(${r},${g},${b},${clamp(a)})`;
+    };
+
+    function sampleKeyframes(keys, t) {
+      if (t <= keys[0].t) return keys[0];
+      if (t >= keys[keys.length - 1].t) return keys[keys.length - 1];
+      for (let i = 0; i < keys.length - 1; i++) {
+        const a = keys[i];
+        const b = keys[i + 1];
+        if (t >= a.t && t <= b.t) {
+          const u = easeInOutCubic((t - a.t) / (b.t - a.t));
+          const out = {};
+          for (const k of Object.keys(a)) {
+            if (k !== 't') out[k] = lerp(a[k], b[k], u);
+          }
+          return out;
+        }
+      }
+      return keys[keys.length - 1];
+    }
+
+    // Continuous smooth camera — zero harsh jump cuts!
+    const CAMERA_KEYS = [
+      { t: 0.0,  x: 920,  y: 530, z: 1.00 },
+      { t: 5.5,  x: 960,  y: 545, z: 1.05 },
+      { t: 14.5, x: 945,  y: 560, z: 1.19 },
+      { t: 23.0, x: 915,  y: 545, z: 1.16 },
+      { t: 31.5, x: 1005, y: 530, z: 1.18 },
+      { t: 39.5, x: 960,  y: 550, z: 1.14 },
+      { t: 46.5, x: 1015, y: 525, z: 1.02 },
+      { t: 55.0, x: 960,  y: 522, z: 1.00 },
+      { t: 62.5, x: 990,  y: 496, z: 1.07 },
+      { t: 65.2, x: 1480, y: 535, z: 1.00 },
+      { t: 68.2, x: 2290, y: 540, z: 1.00 },
+      { t: 73.2, x: 2810, y: 525, z: 1.03 },
+      { t: 78.0, x: 2910, y: 345, z: 1.00 }
+    ];
+
+    // Deterministic seeded RNG for stars, dust motes, wildflowers, paper grain
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return () => {
+        a |= 0;
+        a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    // Pre-generated ambient world details
+    const rng = mulberry32(20261231);
+    const DUST_MOTES = Array.from({ length: 42 }, () => ({
+      x: 160 + rng() * 1680,
+      y: 120 + rng() * 720,
+      r: 2 + rng() * 4.5,
+      sp: 0.25 + rng() * 0.55,
+      ph: rng() * Math.PI * 2,
+      a: 0.18 + rng() * 0.35
+    }));
+    const WINDOW_STARS = Array.from({ length: 18 }, () => ({
+      x: 265 + rng() * 290,
+      y: 155 + rng() * 220,
+      r: 1.5 + rng() * 2.2,
+      ph: rng() * Math.PI * 2
+    }));
+    const FLOWERS = Array.from({ length: 58 }, () => ({
+      x: 2040 + rng() * 1840,
+      y: 745 + rng() * 125,
+      size: 6 + rng() * 7,
+      kind: Math.floor(rng() * 3), // 0 daisy, 1 amber marigold, 2 pastel teal bud
+      ph: rng() * Math.PI * 2
+    }));
+    const DANDELIONS = Array.from({ length: 34 }, () => ({
+      x: 2060 + rng() * 1760,
+      y: 120 + rng() * 680,
+      vx: 22 + rng() * 28,
+      vy: -8 - rng() * 14,
+      r: 3 + rng() * 3.5,
+      ph: rng() * Math.PI * 2
+    }));
+    const BIRDS = Array.from({ length: 7 }, (_, i) => ({
+      x0: 2150 + i * 240,
+      y0: 160 + (i % 3) * 68 + rng() * 28,
+      speed: 26 + (i % 3) * 9,
+      scale: 0.65 + (i % 3) * 0.22,
+      ph: i * 1.15
+    }));
+    const BUTTERFLIES = [
+      { x: 2560, y: 690, ph: 0.2, col: '#FBD98C', accent: '#E99B88' },
+      { x: 2740, y: 610, ph: 1.7, col: '#BFE4DF', accent: '#79B8D7' },
+      { x: 3120, y: 645, ph: 3.1, col: '#F6E3BC', accent: '#6AB8B2' },
+      { x: 3340, y: 580, ph: 4.5, col: '#D6D1F0', accent: '#F1AE47' }
+    ];
+
+    // =========================================================================
+    // Canvas & Gentle Paper Texture Setup
+    // =========================================================================
+    const canvas = document.getElementById('filmCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const paperTile = document.createElement('canvas');
+    paperTile.width = 320;
+    paperTile.height = 320;
+    (function buildPaperTexture() {
+      const pctx = paperTile.getContext('2d');
+      const img = pctx.createImageData(320, 320);
+      const prng = mulberry32(7731);
+      for (let i = 0; i < img.data.length; i += 4) {
+        const n = 236 + Math.floor((prng() - 0.5) * 32);
+        img.data[i] = Math.min(255, n + 4);
+        img.data[i + 1] = Math.min(255, n + 1);
+        img.data[i + 2] = Math.max(0, n - 5);
+        img.data[i + 3] = 255;
+      }
+      pctx.putImageData(img, 0, 0);
+      // Subtle organic cotton paper fibers
+      pctx.strokeStyle = 'rgba(130, 110, 82, 0.045)';
+      pctx.lineWidth = 1;
+      for (let i = 0; i < 110; i++) {
+        const x = prng() * 320;
+        const y = prng() * 320;
+        const len = 8 + prng() * 24;
+        const ang = prng() * Math.PI;
+        pctx.beginPath();
+        pctx.moveTo(x, y);
+        pctx.quadraticCurveTo(
+          x + Math.cos(ang + 0.3) * len * 0.5,
+          y + Math.sin(ang + 0.3) * len * 0.5,
+          x + Math.cos(ang) * len,
+          y + Math.sin(ang) * len
+        );
+        pctx.stroke();
+      }
+    })();
+    const paperPattern = ctx.createPattern(paperTile, 'repeat');
+
+    // =========================================================================
+    // Drawing Utilities
+    // =========================================================================
+    function roundRectPath(x, y, w, h, r) {
+      const rr = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rr, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rr);
+      ctx.arcTo(x + w, y + h, x, y + h, rr);
+      ctx.arcTo(x, y + h, x, y, rr);
+      ctx.arcTo(x, y, x + w, y, rr);
+      ctx.closePath();
+    }
+
+    function drawSoftShadow(x, y, rx, ry, alpha = 0.14) {
+      ctx.save();
+      ctx.fillStyle = `rgba(34, 68, 77, ${alpha})`;
+      ctx.beginPath();
+      ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawCloud(cx, cy, s, color = '#FFFDF7', alpha = 0.9) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(s, s);
+      ctx.fillStyle = rgba(color, alpha);
+      ctx.beginPath();
+      ctx.moveTo(-64, 18);
+      ctx.quadraticCurveTo(-80, 18, -80, 0);
+      ctx.quadraticCurveTo(-80, -24, -46, -24);
+      ctx.quadraticCurveTo(-36, -54, -2, -50);
+      ctx.quadraticCurveTo(28, -56, 42, -26);
+      ctx.quadraticCurveTo(78, -26, 78, 2);
+      ctx.quadraticCurveTo(78, 18, 56, 18);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawStar(cx, cy, outerR, innerR, pts = 5, fill = PALETTE.amberBright, rot = 0) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rot);
+      ctx.fillStyle = fill;
+      ctx.beginPath();
+      for (let i = 0; i < pts * 2; i++) {
+        const r = i % 2 === 0 ? outerR : innerR;
+        const a = (i * Math.PI) / pts - Math.PI / 2;
+        const x = Math.cos(a) * r;
+        const y = Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawButterfly(x, y, wingPhase, scale, c1, c2, alpha = 1) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+      ctx.globalAlpha = alpha;
+      const flap = 0.35 + 0.65 * Math.abs(Math.sin(wingPhase));
+      ctx.rotate(Math.sin(wingPhase * 0.4) * 0.2);
+
+      // Left wings
+      ctx.save();
+      ctx.scale(flap, 1);
+      ctx.fillStyle = c1;
+      ctx.beginPath();
+      ctx.ellipse(-12, -8, 14, 10, -0.45, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = c2;
+      ctx.beginPath();
+      ctx.ellipse(-9, 6, 9, 7, 0.35, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Right wings
+      ctx.save();
+      ctx.scale(flap, 1);
+      ctx.fillStyle = c1;
+      ctx.beginPath();
+      ctx.ellipse(12, -8, 14, 10, 0.45, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = c2;
+      ctx.beginPath();
+      ctx.ellipse(9, 6, 9, 7, -0.35, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Body
+      ctx.fillStyle = PALETTE.slateInk;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 2.8, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Natural storybook blink timing
+    function computeBlink(t, offset = 0) {
+      const cycle = (t + offset) % 4.6;
+      if (cycle > 4.35 && cycle < 4.53) {
+        return Math.sin(((cycle - 4.35) / 0.18) * Math.PI);
+      }
+      return 0;
+    }
+
+    // =========================================================================
+    // Environment Rendering — Continuous Living Room + Sunlit Garden
+    // =========================================================================
+    function getLightingState(t) {
+      // duskAmt rises gently during online risks & fatigue, melts away with shield
+      const duskIn = smoothstep(14.5, 22.0, t) * 0.45 + smoothstep(29.0, 41.0, t) * 0.55;
+      const duskOut = smoothstep(47.2, 54.5, t);
+      const dusk = clamp(duskIn * (1 - duskOut));
+      const sunBloom = smoothstep(49.5, 56.0, t) * 0.45 + smoothstep(63.5, 70.0, t) * 0.55;
+      const shieldPulse = smoothstep(49.2, 51.4, t) * (1 - smoothstep(55.5, 59.5, t));
+      return { dusk, sunBloom, shieldPulse };
+    }
+
+    function drawLivingRoom(t, light) {
+      const { dusk, sunBloom } = light;
+
+      // Pastel blue-teal wall gradient
+      const wallGrad = ctx.createLinearGradient(0, 0, 0, 680);
+      wallGrad.addColorStop(0, mixHex(PALETTE.wallTop, '#8EAAC0', dusk * 0.65));
+      wallGrad.addColorStop(1, mixHex(PALETTE.wallBot, '#7698B3', dusk * 0.6));
+      ctx.fillStyle = wallGrad;
+      ctx.fillRect(-120, -140, 2140, 820);
+
+      // Subtle vertical wallpaper stripes
+      ctx.fillStyle = 'rgba(255, 253, 245, 0.08)';
+      for (let x = -40; x < 1940; x += 96) {
+        ctx.fillRect(x, 0, 32, 650);
+      }
+
+      // Soft cream wainscoting
+      ctx.fillStyle = mixHex(PALETTE.wainscot, '#B8C4CC', dusk * 0.48);
+      ctx.fillRect(-120, 625, 2140, 225);
+      ctx.fillStyle = mixHex('#E7DCC8', '#A2B0BA', dusk * 0.5);
+      ctx.fillRect(-120, 620, 2140, 10);
+      ctx.strokeStyle = rgba(PALETTE.wainscotLine, 0.72);
+      ctx.lineWidth = 3;
+      for (let x = 20; x < 1920; x += 120) {
+        roundRectPath(x, 650, 96, 175, 10);
+        ctx.stroke();
+      }
+
+      // Honey-wood floorboards (clean, low-contrast bottom RTL caption safe zone)
+      const floorGrad = ctx.createLinearGradient(0, 845, 0, 1090);
+      floorGrad.addColorStop(0, mixHex(PALETTE.floorTop, '#8F7D6D', dusk * 0.45));
+      floorGrad.addColorStop(1, mixHex(PALETTE.floorBot, '#78685B', dusk * 0.42));
+      ctx.fillStyle = floorGrad;
+      ctx.fillRect(-120, 845, 2180, 270);
+      ctx.fillStyle = rgba('#FFFDF5', 0.28);
+      ctx.fillRect(-120, 840, 2140, 8);
+      ctx.strokeStyle = rgba(PALETTE.floorLine, 0.26);
+      ctx.lineWidth = 2;
+      for (let y = 890; y < 1080; y += 44) {
+        ctx.beginPath();
+        ctx.moveTo(-100, y);
+        ctx.lineTo(2050, y);
+        ctx.stroke();
+      }
+
+      // Arched sunlit window (left wall)
+      const wx = 250, wy = 140, ww = 310, wh = 425;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(wx, wy + wh);
+      ctx.lineTo(wx, wy + ww / 2);
+      ctx.arc(wx + ww / 2, wy + ww / 2, ww / 2, Math.PI, 0, false);
+      ctx.lineTo(wx + ww, wy + wh);
+      ctx.closePath();
+      ctx.save();
+      ctx.clip();
+
+      // Window sky shifts from pastel morning → twilight indigo → golden morning
+      const skyTop = dusk > 0.01
+        ? mixHex('#8BC5E1', '#2B3E63', dusk)
+        : mixHex('#8BC5E1', '#74BCE0', sunBloom);
+      const skyBot = dusk > 0.01
+        ? mixHex('#F6E8CC', '#5E6E9A', dusk)
+        : mixHex('#F6E8CC', '#FFF0C2', sunBloom);
+      const wsGrad = ctx.createLinearGradient(0, wy, 0, wy + wh);
+      wsGrad.addColorStop(0, skyTop);
+      wsGrad.addColorStop(1, skyBot);
+      ctx.fillStyle = wsGrad;
+      ctx.fillRect(wx - 10, wy - 10, ww + 20, wh + 20);
+
+      // Gentle sun or twilight crescent + stars
+      if (dusk < 0.65) {
+        ctx.fillStyle = rgba('#FFE599', (1 - dusk / 0.65) * 0.9);
+        ctx.beginPath();
+        ctx.arc(wx + 225, wy + 135, 36 + sunBloom * 6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (dusk > 0.25) {
+        const starA = smoothstep(0.25, 0.85, dusk);
+        WINDOW_STARS.forEach((s) => {
+          const tw = 0.55 + 0.45 * Math.sin(t * 2.4 + s.ph);
+          ctx.fillStyle = rgba('#FFF6D6', starA * tw);
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        // Soft crescent moon
+        ctx.save();
+        ctx.globalAlpha = starA;
+        ctx.fillStyle = '#FCE6AE';
+        ctx.beginPath();
+        ctx.arc(wx + 225, wy + 130, 26, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = skyTop;
+        ctx.beginPath();
+        ctx.arc(wx + 236, wy + 123, 22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Tiny drifting cloud outside window
+      drawCloud(wx + 80 + ((t * 7) % 210), wy + 185, 0.45, '#FFFDF6', 0.8 - dusk * 0.45);
+      // Distant pastel hills outside window
+      ctx.fillStyle = mixHex('#A6D1C2', '#3F5B71', dusk * 0.8);
+      ctx.beginPath();
+      ctx.moveTo(wx - 20, wy + wh);
+      ctx.quadraticCurveTo(wx + 90, wy + wh - 110, wx + 220, wy + wh - 65);
+      ctx.quadraticCurveTo(wx + 280, wy + wh - 40, wx + ww + 20, wy + wh - 80);
+      ctx.lineTo(wx + ww + 20, wy + wh + 10);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = mixHex('#7FB89C', '#30495C', dusk * 0.8);
+      ctx.beginPath();
+      ctx.moveTo(wx - 20, wy + wh);
+      ctx.quadraticCurveTo(wx + 120, wy + wh - 55, wx + ww + 20, wy + wh - 35);
+      ctx.lineTo(wx + ww + 20, wy + wh + 10);
+      ctx.closePath();
+      ctx.fill();
+
+      // Window mullions
+      ctx.strokeStyle = '#FFFDF7';
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.moveTo(wx + ww / 2, wy);
+      ctx.lineTo(wx + ww / 2, wy + wh);
+      ctx.moveTo(wx, wy + wh * 0.56);
+      ctx.lineTo(wx + ww, wy + wh * 0.56);
+      ctx.stroke();
+      ctx.restore();
+
+      // Window frame outline
+      ctx.strokeStyle = '#FFFDF8';
+      ctx.lineWidth = 14;
+      ctx.stroke();
+      // Window sill
+      ctx.fillStyle = '#EFE6D5';
+      roundRectPath(wx - 18, wy + wh - 4, ww + 36, 20, 10);
+      ctx.fill();
+
+      // Flowing sheer pastel curtains draped gracefully past sill with soft folds
+      const breeze = Math.sin(t * 1.1) * 7;
+      ctx.fillStyle = rgba('#FFFDF8', 0.76 - dusk * 0.22);
+      // Left curtain
+      ctx.beginPath();
+      ctx.moveTo(wx - 22, wy + 132);
+      ctx.quadraticCurveTo(wx + 66, wy + 250, wx + 22, wy + 340);
+      ctx.quadraticCurveTo(wx + 56, wy + 408, wx + 40 + breeze, wy + wh + 68);
+      ctx.lineTo(wx - 28 + breeze * 0.35, wy + wh + 72);
+      ctx.quadraticCurveTo(wx - 36, wy + 310, wx - 22, wy + 132);
+      ctx.closePath();
+      ctx.fill();
+      // Right curtain
+      ctx.beginPath();
+      ctx.moveTo(wx + ww + 22, wy + 132);
+      ctx.quadraticCurveTo(wx + ww - 66, wy + 250, wx + ww - 22, wy + 340);
+      ctx.quadraticCurveTo(wx + ww - 56, wy + 408, wx + ww - 40 + breeze * 0.8, wy + wh + 68);
+      ctx.lineTo(wx + ww + 28 + breeze * 0.3, wy + wh + 72);
+      ctx.quadraticCurveTo(wx + ww + 36, wy + 310, wx + ww + 22, wy + 132);
+      ctx.closePath();
+      ctx.fill();
+      // Soft amber curtain tiebacks
+      ctx.strokeStyle = rgba('#DFB574', 0.7);
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(wx - 24, wy + 340); ctx.lineTo(wx + 24, wy + 342);
+      ctx.moveTo(wx + ww + 24, wy + 340); ctx.lineTo(wx + ww - 24, wy + 342);
+      ctx.stroke();
+      ctx.restore();
+
+      // Soft warm diagonal sunbeam from window
+      if (dusk < 0.75) {
+        const beamA = (1 - dusk / 0.75) * (0.14 + sunBloom * 0.1);
+        const beamGrad = ctx.createLinearGradient(wx + 180, wy + 160, 1180, 960);
+        beamGrad.addColorStop(0, `rgba(255, 238, 188, ${beamA})`);
+        beamGrad.addColorStop(1, 'rgba(255, 238, 188, 0)');
+        ctx.fillStyle = beamGrad;
+        ctx.beginPath();
+        ctx.moveTo(wx + 20, wy + 210);
+        ctx.lineTo(wx + ww, wy + 180);
+        ctx.lineTo(1320, 980);
+        ctx.lineTo(480, 980);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Framed botanical prints on wall
+      drawBotanicalPrint(760, 230, 118, 152, 0, dusk);
+      drawBotanicalPrint(1028, 250, 108, 134, 1, dusk);
+
+      // Wall clock (accelerates smoothly during screen-time fatigue 40s-47s!)
+      drawWallClock(1305, 222, 62, t, dusk);
+
+      // Potted storybook olive/leaf plant (left)
+      drawPottedPlant(205, 845, t, dusk);
+
+      // Cozy oval woven rug (sits softly in bottom RTL caption safe zone)
+      ctx.save();
+      ctx.fillStyle = mixHex('#F0E4CD', '#ABA294', dusk * 0.36);
+      ctx.beginPath();
+      ctx.ellipse(965, 922, 540, 74, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = rgba(PALETTE.tealSoft, 0.38);
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.ellipse(965, 922, 480, 58, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = rgba(PALETTE.amber, 0.28);
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.ellipse(965, 922, 410, 42, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // Warm amber floor lamp (right of sofa)
+      drawFloorLamp(1438, 845, dusk, t);
+
+      // Wooden side table (where Sami rests the sleeping tablet)
+      drawSideTable(1585, 682, t, dusk);
+
+      // Parents standing warmly behind the sofa when comforting Sami (t < 63.6s)
+      if (t >= 46.8 && t < 63.6) {
+        const parentsEnter = smoothstep(46.8, 49.4, t);
+        const momX = lerp(635, 765, easeOutCubic(parentsEnter));
+        const dadX = lerp(1295, 1165, easeOutCubic(parentsEnter));
+        const reach = smoothstep(48.8, 51.0, t) * (1 - smoothstep(55.8, 58.0, t));
+        drawParent({ x: momX, y: 492, role: 'mom', scale: 1.04, t, alpha: parentsEnter, handReach: reach, wave: 0 });
+        drawParent({ x: dadX, y: 492, role: 'dad', scale: 1.06, t, alpha: parentsEnter, handReach: reach, wave: 0 });
+      }
+
+      // Plush rounded sofa
+      drawSofa(620, 548, 690, 298, dusk);
+
+      // Arched open doorway leading straight into the sunlit garden!
+      drawGardenDoorway(1820, 132, 290, 718, t, light);
+    }
+
+    function drawBotanicalPrint(x, y, w, h, variant, dusk) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(34,68,77,0.08)';
+      roundRectPath(x + 4, y + 6, w, h, 14);
+      ctx.fill();
+      ctx.fillStyle = mixHex('#FFFDF8', '#CED7DD', dusk * 0.4);
+      roundRectPath(x, y, w, h, 14);
+      ctx.fill();
+      ctx.strokeStyle = mixHex('#D8B586', '#8C8175', dusk * 0.4);
+      ctx.lineWidth = 7;
+      ctx.stroke();
+      // Minimalist leaf illustration
+      ctx.save();
+      ctx.translate(x + w / 2, y + h / 2 + 8);
+      ctx.strokeStyle = mixHex('#4D988E', '#3D626A', dusk * 0.5);
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(0, 42);
+      ctx.quadraticCurveTo(variant === 0 ? -8 : 8, 0, 0, -40);
+      ctx.stroke();
+      ctx.fillStyle = mixHex(variant === 0 ? '#7EC2B9' : '#F3C978', '#52787E', dusk * 0.5);
+      for (let i = -1; i <= 1; i++) {
+        ctx.beginPath();
+        ctx.ellipse(i === 0 ? 14 : -14, i * 20 - 8, 16, 8, i === 0 ? -0.5 : 0.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = mixHex(variant === 0 ? '#F3C978' : '#7EC2B9', '#5A7986', dusk * 0.5);
+      ctx.beginPath();
+      ctx.ellipse(0, -42, 10, 14, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      ctx.restore();
+    }
+
+    function drawWallClock(cx, cy, r, t, dusk) {
+      ctx.save();
+      // Soft drop shadow
+      ctx.fillStyle = 'rgba(34,68,77,0.1)';
+      ctx.beginPath();
+      ctx.arc(cx + 3, cy + 5, r + 6, 0, Math.PI * 2);
+      ctx.fill();
+      // Wooden rim
+      ctx.fillStyle = mixHex('#D8B17E', '#85715D', dusk * 0.5);
+      ctx.beginPath();
+      ctx.arc(cx, cy, r + 7, 0, Math.PI * 2);
+      ctx.fill();
+      // Face
+      ctx.fillStyle = mixHex('#FFFDF6', '#DCE2E7', dusk * 0.45);
+      ctx.beginPath();
+      ctx.arc(cx, cy, r - 2, 0, Math.PI * 2);
+      ctx.fill();
+      // Hour dots
+      ctx.fillStyle = rgba(PALETTE.slateInk, 0.55);
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.arc(cx + Math.cos(a) * (r - 12), cy + Math.sin(a) * (r - 12), i % 3 === 0 ? 3.2 : 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Clock hands glide slowly, then accelerate softly during screen-time fatigue (40-47s)
+      const fatigueSpin = smoothstep(39.0, 46.5, t) * Math.PI * 6.5;
+      const minuteAngle = -Math.PI / 2 + t * 0.08 + fatigueSpin;
+      const hourAngle = -Math.PI / 2 + 2.3 + t * 0.01 + fatigueSpin / 12;
+      ctx.strokeStyle = PALETTE.slateInk;
+      ctx.lineCap = 'round';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(hourAngle) * (r * 0.48), cy + Math.sin(hourAngle) * (r * 0.48));
+      ctx.stroke();
+      ctx.lineWidth = 3.2;
+      ctx.strokeStyle = PALETTE.teal;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(minuteAngle) * (r * 0.72), cy + Math.sin(minuteAngle) * (r * 0.72));
+      ctx.stroke();
+      ctx.fillStyle = PALETTE.amber;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawPottedPlant(x, floorY, t, dusk) {
+      ctx.save();
+      drawSoftShadow(x, floorY + 6, 56, 12, 0.14);
+      const sway = Math.sin(t * 1.15) * 4;
+      const leafCol = mixHex('#58A592', '#3B6463', dusk * 0.55);
+      const leafCol2 = mixHex('#7FC2A9', '#4E7D78', dusk * 0.55);
+      // Stems & rounded leaves
+      const leaves = [
+        { dx: -44, dy: -165, rx: 28, ry: 52, rot: -0.55, c: leafCol },
+        { dx: 42,  dy: -158, rx: 26, ry: 48, rot: 0.52,  c: leafCol },
+        { dx: -16, dy: -215, rx: 25, ry: 56, rot: -0.18, c: leafCol2 },
+        { dx: 24,  dy: -202, rx: 24, ry: 50, rot: 0.25,  c: leafCol2 },
+        { dx: 0,   dy: -248, rx: 22, ry: 46, rot: 0.04,  c: leafCol }
+      ];
+      leaves.forEach((lf, i) => {
+        ctx.save();
+        ctx.translate(x, floorY - 82);
+        ctx.strokeStyle = mixHex('#438275', '#2F5252', dusk * 0.5);
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(lf.dx * 0.4, lf.dy * 0.5, lf.dx + sway * (0.6 + i * 0.1), lf.dy);
+        ctx.stroke();
+        ctx.translate(lf.dx + sway * (0.6 + i * 0.1), lf.dy);
+        ctx.rotate(lf.rot + sway * 0.01);
+        ctx.fillStyle = lf.c;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, lf.rx, lf.ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+      // Rounded terracotta/amber pot
+      ctx.fillStyle = mixHex('#DDA277', '#8F6A53', dusk * 0.45);
+      ctx.beginPath();
+      ctx.moveTo(x - 42, floorY - 82);
+      ctx.lineTo(x + 42, floorY - 82);
+      ctx.lineTo(x + 32, floorY);
+      ctx.quadraticCurveTo(x, floorY + 8, x - 32, floorY);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = mixHex('#E8B78E', '#9E7961', dusk * 0.45);
+      roundRectPath(x - 47, floorY - 94, 94, 18, 9);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawFloorLamp(x, floorY, dusk, t) {
+      ctx.save();
+      drawSoftShadow(x, floorY + 5, 52, 10, 0.16);
+      // Warm glowing light cone & radial pool
+      const glowAmt = 0.55 + dusk * 0.4 + Math.sin(t * 1.4) * 0.03;
+      const halo = ctx.createRadialGradient(x - 45, floorY - 460, 12, x - 45, floorY - 460, 360);
+      halo.addColorStop(0, `rgba(255, 226, 152, ${0.42 * glowAmt})`);
+      halo.addColorStop(0.5, `rgba(255, 212, 120, ${0.14 * glowAmt})`);
+      halo.addColorStop(1, 'rgba(255, 212, 120, 0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(x - 45, floorY - 460, 360, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Base & arched brass stem
+      ctx.strokeStyle = mixHex('#C99652', '#8B6B42', dusk * 0.4);
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x, floorY);
+      ctx.lineTo(x, floorY - 430);
+      ctx.quadraticCurveTo(x, floorY - 515, x - 62, floorY - 492);
+      ctx.stroke();
+
+      ctx.fillStyle = mixHex('#C99652', '#8B6B42', dusk * 0.4);
+      ctx.beginPath();
+      ctx.ellipse(x, floorY - 4, 42, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Warm cream-amber fabric shade
+      ctx.fillStyle = '#FFE4A3';
+      ctx.beginPath();
+      ctx.moveTo(x - 102, floorY - 462);
+      ctx.lineTo(x - 22, floorY - 462);
+      ctx.lineTo(x - 4, floorY - 398);
+      ctx.lineTo(x - 120, floorY - 398);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#FFF5D6';
+      ctx.beginPath();
+      ctx.ellipse(x - 62, floorY - 398, 58, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawSideTable(x, topY, t, dusk) {
+      ctx.save();
+      drawSoftShadow(x + 68, 850, 74, 12, 0.14);
+      // Legs
+      ctx.strokeStyle = mixHex('#BC8C59', '#775D44', dusk * 0.45);
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x + 26, topY + 20);
+      ctx.lineTo(x + 14, 848);
+      ctx.moveTo(x + 112, topY + 20);
+      ctx.lineTo(x + 124, 848);
+      ctx.stroke();
+      // Top surface
+      ctx.fillStyle = mixHex('#D7AC78', '#8D7153', dusk * 0.45);
+      roundRectPath(x, topY, 138, 22, 11);
+      ctx.fill();
+      // Small ceramic mug
+      ctx.fillStyle = '#FFFDF6';
+      roundRectPath(x + 92, topY - 26, 26, 26, 7);
+      ctx.fill();
+      ctx.strokeStyle = '#6AB8B2';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(x + 118, topY - 13, 7, -Math.PI / 2, Math.PI / 2);
+      ctx.stroke();
+
+      // Sleeping tablet placed calmly here after t=65.0s!
+      const placed = smoothstep(64.6, 65.8, t);
+      if (placed > 0.01) {
+        ctx.save();
+        ctx.globalAlpha = placed;
+        ctx.translate(x + 14, topY - 12);
+        // Tablet body lying flat
+        ctx.fillStyle = '#2F5560';
+        roundRectPath(0, 0, 68, 12, 5);
+        ctx.fill();
+        ctx.fillStyle = '#6EA6BA';
+        roundRectPath(6, 2, 56, 4, 2);
+        ctx.fill();
+        // Tiny peaceful floating crescent above resting tablet
+        const drift = Math.sin(t * 2.2) * 3;
+        ctx.fillStyle = rgba(PALETTE.amberBright, 0.85);
+        ctx.beginPath();
+        ctx.arc(34, -18 + drift, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = mixHex(PALETTE.wainscot, '#B8C4CC', dusk * 0.48);
+        ctx.beginPath();
+        ctx.arc(38, -21 + drift, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    function drawSofa(x, y, w, h, dusk) {
+      ctx.save();
+      drawSoftShadow(x + w / 2, y + h + 8, w * 0.52, 18, 0.16);
+      const backCol = mixHex('#5E9FA1', '#3E6570', dusk * 0.48);
+      const seatCol = mixHex('#72B2B0', '#4A747E', dusk * 0.48);
+      const armCol = mixHex('#549294', '#385C66', dusk * 0.48);
+      const woodLeg = mixHex('#B88958', '#6B523B', dusk * 0.5);
+
+      // Wooden legs
+      ctx.fillStyle = woodLeg;
+      roundRectPath(x + 36, y + h - 22, 22, 30, 8);
+      ctx.fill();
+      roundRectPath(x + w - 58, y + h - 22, 22, 30, 8);
+      ctx.fill();
+
+      // Backrest
+      ctx.fillStyle = backCol;
+      roundRectPath(x + 28, y, w - 56, h * 0.62, 54);
+      ctx.fill();
+
+      // Cushion seams
+      ctx.strokeStyle = 'rgba(34, 68, 77, 0.12)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(x + w * 0.5, y + 26);
+      ctx.lineTo(x + w * 0.5, y + h * 0.58);
+      ctx.stroke();
+
+      // Throw pillows
+      ctx.save();
+      ctx.translate(x + 115, y + 128);
+      ctx.rotate(-0.18);
+      ctx.fillStyle = mixHex('#F2C273', '#9E8561', dusk * 0.4);
+      roundRectPath(-52, -52, 104, 104, 28);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(x + w - 118, y + 128);
+      ctx.rotate(0.16);
+      ctx.fillStyle = mixHex('#F7E8CC', '#A6A29B', dusk * 0.42);
+      roundRectPath(-48, -48, 96, 96, 26);
+      ctx.fill();
+      ctx.restore();
+
+      // Seat base
+      ctx.fillStyle = seatCol;
+      roundRectPath(x + 22, y + h * 0.44, w - 44, h * 0.46, 36);
+      ctx.fill();
+
+      // Left & right rounded armrests
+      ctx.fillStyle = armCol;
+      roundRectPath(x - 6, y + h * 0.30, 74, h * 0.60, 34);
+      ctx.fill();
+      roundRectPath(x + w - 68, y + h * 0.30, 74, h * 0.60, 34);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawGardenDoorway(x, y, w, h, t, light) {
+      ctx.save();
+      // Outer doorway arch frame
+      ctx.fillStyle = '#FFFDF8';
+      ctx.beginPath();
+      ctx.moveTo(x - 18, y + h);
+      ctx.lineTo(x - 18, y + w / 2);
+      ctx.arc(x + w / 2, y + w / 2, w / 2 + 18, Math.PI, 0, false);
+      ctx.lineTo(x + w + 18, y + h);
+      ctx.closePath();
+      ctx.fill();
+
+      // Inside of arch reveals the actual sunlit garden background
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(x, y + h);
+      ctx.lineTo(x, y + w / 2);
+      ctx.arc(x + w / 2, y + w / 2, w / 2, Math.PI, 0, false);
+      ctx.lineTo(x + w, y + h);
+      ctx.closePath();
+      ctx.clip();
+
+      const openSky = ctx.createLinearGradient(0, y, 0, y + h);
+      openSky.addColorStop(0, mixHex('#8DD0EA', '#354F73', light.dusk * 0.65));
+      openSky.addColorStop(0.65, mixHex('#FFF4CF', '#6D7E9D', light.dusk * 0.6));
+      openSky.addColorStop(1, mixHex('#A5D6A0', '#4A6E63', light.dusk * 0.6));
+      ctx.fillStyle = openSky;
+      ctx.fillRect(x, y, w, h);
+
+      // Gentle sun halo peeking through doorway
+      const doorGlow = smoothstep(49, 68, t);
+      if (doorGlow > 0.05) {
+        const g = ctx.createRadialGradient(x + w * 0.65, y + 260, 10, x + w * 0.65, y + 260, 340);
+        g.addColorStop(0, `rgba(255, 244, 198, ${0.65 * doorGlow})`);
+        g.addColorStop(1, 'rgba(255, 244, 198, 0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(x - 10, y - 10, w + 20, h + 20);
+      }
+      ctx.restore();
+
+      // Door threshold warmth spilling onto honey floor
+      const spill = 0.08 + smoothstep(61, 67, t) * 0.34;
+      const sGrad = ctx.createLinearGradient(x, 845, x - 340, 1060);
+      sGrad.addColorStop(0, `rgba(255, 240, 185, ${spill})`);
+      sGrad.addColorStop(1, 'rgba(255, 240, 185, 0)');
+      ctx.fillStyle = sGrad;
+      ctx.beginPath();
+      ctx.moveTo(x, 845);
+      ctx.lineTo(x + w, 845);
+      ctx.lineTo(x - 20, 1080);
+      ctx.lineTo(x - 420, 1080);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawGardenWorld(t) {
+      // Seamless sunlit garden sky spanning x = 1970 .. 4050
+      const skyGrad = ctx.createLinearGradient(0, -100, 0, 820);
+      skyGrad.addColorStop(0, '#85CBE6');
+      skyGrad.addColorStop(0.55, '#CBEBF4');
+      skyGrad.addColorStop(1, '#FFF3D1');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(1970, -180, 2120, 1040);
+
+      // Luminous warm storybook sun
+      const sunX = 3380, sunY = 235;
+      const sunHalo = ctx.createRadialGradient(sunX, sunY, 30, sunX, sunY, 640);
+      sunHalo.addColorStop(0, 'rgba(255, 244, 190, 0.85)');
+      sunHalo.addColorStop(0.35, 'rgba(255, 230, 158, 0.32)');
+      sunHalo.addColorStop(1, 'rgba(255, 230, 158, 0)');
+      ctx.fillStyle = sunHalo;
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, 640, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Rotating soft sunbeams
+      ctx.save();
+      ctx.translate(sunX, sunY);
+      ctx.rotate(t * 0.045);
+      for (let i = 0; i < 10; i++) {
+        ctx.rotate((Math.PI * 2) / 10);
+        ctx.fillStyle = 'rgba(255, 246, 206, 0.12)';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(-42, -720);
+        ctx.lineTo(42, -720);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Core warm sun disc
+      ctx.fillStyle = '#FFE7A1';
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, 76, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#FFF6D6';
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, 56, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Soft cream puffy clouds
+      drawCloud(2280 + Math.sin(t * 0.08) * 35, 195, 1.05, '#FFFDF7', 0.9);
+      drawCloud(2760 + Math.cos(t * 0.06) * 42, 165, 1.25, '#FFFDF7', 0.88);
+      drawCloud(3170 + Math.sin(t * 0.07 + 1) * 32, 265, 0.85, '#FFFDF7', 0.8);
+      drawCloud(3660 + Math.cos(t * 0.05) * 28, 190, 1.12, '#FFFDF7', 0.86);
+
+      // Soaring happy curved birds
+      BIRDS.forEach((b) => {
+        const bx = 2080 + ((b.x0 - 2080 + t * b.speed) % 1750);
+        const by = b.y0 + Math.sin(t * 1.8 + b.ph) * 14;
+        const wing = Math.sin(t * 5.2 + b.ph) * 10;
+        ctx.save();
+        ctx.translate(bx, by);
+        ctx.scale(b.scale, b.scale);
+        ctx.strokeStyle = rgba(PALETTE.slateInk, 0.55);
+        ctx.lineWidth = 3.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-22, wing);
+        ctx.quadraticCurveTo(-10, -10, 0, 2);
+        ctx.quadraticCurveTo(10, -10, 22, wing);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // Distant misty teal rolling hills
+      ctx.fillStyle = '#B8DFD9';
+      ctx.beginPath();
+      ctx.moveTo(1970, 740);
+      ctx.quadraticCurveTo(2340, 490, 2720, 620);
+      ctx.quadraticCurveTo(3120, 455, 3580, 600);
+      ctx.quadraticCurveTo(3820, 520, 4090, 620);
+      ctx.lineTo(4090, 1080);
+      ctx.lineTo(1970, 1080);
+      ctx.closePath();
+      ctx.fill();
+
+      // Mid sage-green storybook hills
+      ctx.fillStyle = '#92CFA7';
+      ctx.beginPath();
+      ctx.moveTo(1970, 770);
+      ctx.quadraticCurveTo(2380, 595, 2820, 705);
+      ctx.quadraticCurveTo(3280, 580, 3720, 710);
+      ctx.quadraticCurveTo(3920, 665, 4090, 710);
+      ctx.lineTo(4090, 1080);
+      ctx.lineTo(1970, 1080);
+      ctx.closePath();
+      ctx.fill();
+
+      // Stylized rounded citrus & olive trees
+      drawStoryTree(2285, 760, 1.05, t, true);
+      drawStoryTree(3065, 742, 0.96, t + 1.4, false);
+      drawStoryTree(3525, 765, 1.18, t + 2.3, true);
+
+      // Foreground sunlit meadow (calm, clean lower safe zone for RTL captions!)
+      const grassGrad = ctx.createLinearGradient(0, 735, 0, 1085);
+      grassGrad.addColorStop(0, '#A6D79D');
+      grassGrad.addColorStop(0.55, '#8BC490');
+      grassGrad.addColorStop(1, '#75B184');
+      ctx.fillStyle = grassGrad;
+      ctx.fillRect(1970, 742, 2120, 350);
+
+      // Warm curved cream-sand garden path
+      ctx.fillStyle = '#F2E5C6';
+      ctx.beginPath();
+      ctx.moveTo(1960, 818);
+      ctx.quadraticCurveTo(2400, 800, 2900, 845);
+      ctx.quadraticCurveTo(3380, 885, 3960, 845);
+      ctx.lineTo(3960, 912);
+      ctx.quadraticCurveTo(3380, 950, 2900, 915);
+      ctx.quadraticCurveTo(2400, 872, 1960, 885);
+      ctx.closePath();
+      ctx.fill();
+
+      // Seamless doorway trim & cottage exterior bush cluster bridging room -> garden
+      ctx.fillStyle = '#F7F1E5';
+      ctx.fillRect(1962, -160, 42, 1005);
+      ctx.fillStyle = '#DFD2BC';
+      ctx.fillRect(1998, -160, 14, 1005);
+      ctx.fillStyle = '#E8D9B9';
+      roundRectPath(1955, 836, 58, 245, 8);
+      ctx.fill();
+      // Cozy rounded garden shrubs framing the outside doorway edge
+      const shrubSway = Math.sin(t * 1.1) * 3;
+      const shrubs = [
+        [2030 + shrubSway, 792, 54, '#6CAE88'],
+        [2088 + shrubSway, 810, 42, '#7FC095'],
+        [2008 + shrubSway, 822, 34, '#8BC99B']
+      ];
+      shrubs.forEach(([sx, sy, sr, sc]) => {
+        ctx.fillStyle = sc;
+        ctx.beginPath();
+        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Swaying wildflowers
+      FLOWERS.forEach((f) => {
+        const sw = Math.sin(t * 2.0 + f.ph) * 4;
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        ctx.strokeStyle = '#539472';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(sw * 0.5, -14, sw, -24);
+        ctx.stroke();
+        ctx.translate(sw, -24);
+        if (f.kind === 0) {
+          ctx.fillStyle = '#FFFDF7';
+          for (let p = 0; p < 5; p++) {
+            const a = (p / 5) * Math.PI * 2;
+            ctx.beginPath();
+            ctx.arc(Math.cos(a) * f.size * 0.72, Math.sin(a) * f.size * 0.72, f.size * 0.45, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.fillStyle = '#F3B84D';
+          ctx.beginPath();
+          ctx.arc(0, 0, f.size * 0.4, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (f.kind === 1) {
+          ctx.fillStyle = '#F6C86C';
+          ctx.beginPath();
+          ctx.arc(0, 0, f.size * 0.85, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#E3973B';
+          ctx.beginPath();
+          ctx.arc(0, 0, f.size * 0.35, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = '#BFE7E2';
+          ctx.beginPath();
+          ctx.arc(0, 0, f.size * 0.75, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#FFFDF6';
+          ctx.beginPath();
+          ctx.arc(0, 0, f.size * 0.28, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      });
+
+      // Fluttering butterflies
+      BUTTERFLIES.forEach((b) => {
+        const bx = b.x + Math.sin(t * 0.9 + b.ph) * 85;
+        const by = b.y + Math.cos(t * 1.4 + b.ph) * 42;
+        drawButterfly(bx, by, t * 11 + b.ph, 0.95, b.col, b.accent, 0.95);
+      });
+
+      // Floating dandelion seeds drifting gently in sunlit air
+      DANDELIONS.forEach((d) => {
+        const dx = 2020 + ((d.x - 2020 + t * d.vx) % 1880);
+        const dy = 110 + ((d.y - 110 + t * d.vy + 1800) % 690);
+        ctx.save();
+        ctx.fillStyle = 'rgba(255, 253, 240, 0.78)';
+        ctx.beginPath();
+        ctx.arc(dx, dy, d.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 253, 240, 0.45)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(dx, dy + d.r);
+        ctx.lineTo(dx - 5, dy + d.r + 10);
+        ctx.stroke();
+        ctx.restore();
+      });
+    }
+
+    function drawStoryTree(x, baseY, scale, t, withFruit) {
+      ctx.save();
+      ctx.translate(x, baseY);
+      ctx.scale(scale, scale);
+      const sway = Math.sin(t * 0.9) * 5;
+      drawSoftShadow(0, 4, 88, 16, 0.12);
+      // Warm rounded trunk
+      ctx.fillStyle = '#B88961';
+      ctx.beginPath();
+      ctx.moveTo(-22, 0);
+      ctx.quadraticCurveTo(-15, -90, -14, -180);
+      ctx.lineTo(14, -180);
+      ctx.quadraticCurveTo(15, -90, 22, 0);
+      ctx.closePath();
+      ctx.fill();
+      // Branch hints
+      ctx.strokeStyle = '#B88961';
+      ctx.lineWidth = 12;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-4, -135);
+      ctx.lineTo(-48, -195);
+      ctx.moveTo(4, -148);
+      ctx.lineTo(46, -205);
+      ctx.stroke();
+      // Layered fluffy canopy (each circle drawn with its own path to prevent wedge gaps!)
+      ctx.translate(sway, 0);
+      ctx.fillStyle = '#67AD88';
+      [[-58, -225, 68], [58, -218, 62], [0, -278, 86]].forEach(([cx, cy, r]) => {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.fillStyle = '#82C49A';
+      [[-26, -262, 58], [38, -242, 46]].forEach(([cx, cy, r]) => {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      if (withFruit) {
+        const fruits = [[-52, -218], [18, -295], [58, -214], [-18, -242], [28, -248]];
+        fruits.forEach(([fx, fy]) => {
+          ctx.fillStyle = '#F5BA54';
+          ctx.beginPath();
+          ctx.arc(fx, fy, 10, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#FDE5A8';
+          ctx.beginPath();
+          ctx.arc(fx - 3, fy - 3, 3, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // Expressive Rounded Storybook Characters
+    // =========================================================================
+    function drawSami(opts) {
+      const {
+        x, y, scale = 1, t,
+        mood = 'curious', // curious, wonder, wary, sad, tired, happy, joyful
+        sitting = true,
+        holdingTablet = true,
+        tabletGlow = 0.85,
+        facing = 1,
+        walkPhase = 0,
+        armRaise = 0
+      } = opts;
+
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale * facing, scale);
+
+      const breathe = Math.sin(t * 2.1) * 3.5;
+      const blink = Math.max(computeBlink(t, 0.7), mood === 'tired' ? 0.55 + Math.sin(t * 1.4) * 0.12 : 0);
+      const headBob = mood === 'joyful' ? Math.abs(Math.sin(walkPhase)) * -10 : breathe * 0.7;
+      const headTilt =
+        mood === 'wonder' ? -0.10 :
+        mood === 'wary'   ? -0.07 :
+        mood === 'sad'    ? 0.08  :
+        mood === 'tired'  ? 0.14  :
+        mood === 'happy'  ? -0.03 : 0.03;
+
+      if (!sitting) {
+        drawSoftShadow(0, 146, 48, 12, 0.15);
+        // Walking / skipping legs
+        const legSwing = Math.sin(walkPhase) * 20;
+        drawLeg(-18, 72, -18 - legSwing, 140);
+        drawLeg(18, 72, 18 + legSwing, 140);
+      } else {
+        // Seated cozy rounded legs on sofa
+        ctx.fillStyle = '#385C73';
+        roundRectPath(-58, 72, 58, 32, 16);
+        ctx.fill();
+        roundRectPath(4, 72, 58, 32, 16);
+        ctx.fill();
+        // Cozy amber socks
+        ctx.fillStyle = '#F3C776';
+        ctx.beginPath();
+        ctx.ellipse(-56, 88, 15, 11, -0.2, 0, Math.PI * 2);
+        ctx.ellipse(60, 88, 15, 11, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Soft teal knit sweater torso
+      ctx.save();
+      ctx.translate(0, breathe * 0.45);
+      ctx.fillStyle = PALETTE.teal;
+      roundRectPath(-54, -8, 108, 96, 42);
+      ctx.fill();
+      // Cream sweater stripe & collar accent
+      ctx.fillStyle = '#F6EDDA';
+      ctx.fillRect(-52, 42, 104, 10);
+      ctx.fillStyle = '#247E78';
+      ctx.beginPath();
+      ctx.ellipse(0, -4, 24, 11, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Head + expressive rounded face
+      ctx.save();
+      ctx.translate(0, -56 + headBob);
+      ctx.rotate(headTilt);
+
+      // Rounded ears
+      ctx.fillStyle = PALETTE.skinShadow;
+      ctx.beginPath();
+      ctx.arc(-50, 2, 12, 0, Math.PI * 2);
+      ctx.arc(50, 2, 12, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Warm face circle
+      ctx.fillStyle = PALETTE.skinSami;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 50, 48, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Soft tousled chestnut hair swoop
+      ctx.fillStyle = PALETTE.hair;
+      ctx.beginPath();
+      ctx.arc(0, -14, 52, Math.PI * 0.96, Math.PI * 2.04, false);
+      ctx.quadraticCurveTo(46, -2, 34, -8);
+      ctx.quadraticCurveTo(10, -24, -14, -8);
+      ctx.quadraticCurveTo(-36, -16, -48, -2);
+      ctx.closePath();
+      ctx.fill();
+      // Charming top hair tuft
+      ctx.beginPath();
+      ctx.ellipse(-6, -58, 18, 11, -0.35, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = PALETTE.hairSoft;
+      ctx.beginPath();
+      ctx.ellipse(-18, -32, 16, 7, -0.25, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Rosy storybook cheeks
+      ctx.fillStyle = rgba(PALETTE.cheek, 0.34);
+      ctx.beginPath();
+      ctx.ellipse(-28, 12, 11, 6.5, 0, 0, Math.PI * 2);
+      ctx.ellipse(28, 12, 11, 6.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Eyes (soft dark slate, white highlight, upper eyelids for blinks/fatigue)
+      const eyeY = -1;
+      const eyeOpen = Math.max(0.08, 1 - blink);
+      [-18, 18].forEach((ex) => {
+        ctx.save();
+        ctx.translate(ex, eyeY);
+        if (mood === 'joyful') {
+          // Happy smiling eyes
+          ctx.strokeStyle = PALETTE.slateInk;
+          ctx.lineWidth = 4.5;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.arc(0, 3, 9, Math.PI * 1.15, Math.PI * 1.85);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = '#243C44';
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 7.2, 8.2 * eyeOpen, 0, 0, Math.PI * 2);
+          ctx.fill();
+          if (eyeOpen > 0.35) {
+            ctx.fillStyle = '#FFFDF7';
+            ctx.beginPath();
+            ctx.arc(-2.4, -2.8 * eyeOpen, 2.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          // Upper lid tint for sleepy look
+          if (mood === 'tired') {
+            ctx.fillStyle = PALETTE.skinSami;
+            ctx.beginPath();
+            ctx.rect(-10, -10, 20, 7);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+      });
+
+      // Expressive eyebrows
+      ctx.strokeStyle = PALETTE.hair;
+      ctx.lineWidth = 3.6;
+      ctx.lineCap = 'round';
+      if (mood === 'sad') {
+        ctx.beginPath();
+        ctx.moveTo(-27, -14); ctx.lineTo(-10, -19);
+        ctx.moveTo(27, -14);  ctx.lineTo(10, -19);
+        ctx.stroke();
+      } else if (mood === 'wary' || mood === 'wonder') {
+        ctx.beginPath();
+        ctx.moveTo(-27, -18); ctx.lineTo(-10, -15);
+        ctx.moveTo(27, -21);  ctx.lineTo(10, -18);
+        ctx.stroke();
+      } else if (mood === 'tired') {
+        ctx.beginPath();
+        ctx.moveTo(-26, -15); ctx.lineTo(-11, -14);
+        ctx.moveTo(26, -15);  ctx.lineTo(11, -14);
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(-26, -19); ctx.quadraticCurveTo(-18, -23, -10, -19);
+        ctx.moveTo(10, -19);  ctx.quadraticCurveTo(18, -23, 26, -19);
+        ctx.stroke();
+      }
+
+      // Expressive mouth
+      ctx.strokeStyle = '#6C4236';
+      ctx.lineWidth = 3.4;
+      ctx.lineCap = 'round';
+      if (mood === 'joyful' || mood === 'happy') {
+        ctx.fillStyle = '#C96A5E';
+        ctx.beginPath();
+        ctx.arc(0, 17, mood === 'joyful' ? 12 : 8.5, 0, Math.PI, false);
+        ctx.closePath();
+        if (mood === 'joyful') ctx.fill();
+        ctx.stroke();
+      } else if (mood === 'sad') {
+        ctx.beginPath();
+        ctx.arc(0, 27, 9, Math.PI * 1.18, Math.PI * 1.82);
+        ctx.stroke();
+      } else if (mood === 'tired') {
+        // Gentle tiny yawn oval
+        ctx.fillStyle = '#A9675B';
+        ctx.beginPath();
+        ctx.ellipse(0, 20, 6.5, 4 + Math.max(0, Math.sin(t * 1.6)) * 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (mood === 'wonder' || mood === 'wary') {
+        ctx.beginPath();
+        ctx.moveTo(-8, 21);
+        ctx.quadraticCurveTo(0, mood === 'wary' ? 18 : 23, 8, 21);
+        ctx.stroke();
+      } else {
+        // Soft curious smile
+        ctx.beginPath();
+        ctx.arc(0, 15, 8.5, Math.PI * 0.16, Math.PI * 0.84);
+        ctx.stroke();
+      }
+      ctx.restore(); // end head
+
+      // Arms + optional glowing tablet
+      if (holdingTablet) {
+        const tapOffset = mood === 'curious' ? Math.sin(t * 3.8) * 5 : 0;
+        // Arms behind tablet edges
+        drawArm(-44, 16, -34, 48, '#288983', '#EBC29B');
+        drawArm(44, 16, 32, 46 - Math.max(0, tapOffset * 0.4), '#288983', '#EBC29B');
+
+        // Soft glowing tablet held warmly
+        ctx.save();
+        ctx.translate(0, 48);
+        // Upward ambient screen glow onto face
+        const screenGlow = ctx.createRadialGradient(0, -16, 8, 0, -28, 134);
+        screenGlow.addColorStop(0, `rgba(148, 232, 226, ${0.42 * tabletGlow})`);
+        screenGlow.addColorStop(1, 'rgba(148, 232, 226, 0)');
+        ctx.fillStyle = screenGlow;
+        ctx.beginPath();
+        ctx.arc(0, -28, 134, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.rotate(-0.06);
+        ctx.fillStyle = '#2B4C57';
+        roundRectPath(-39, -22, 78, 52, 10);
+        ctx.fill();
+        ctx.fillStyle = mixHex('#7ED8D2', '#FFF1BE', 0.2 + 0.15 * Math.sin(t * 2.5));
+        roundRectPath(-33, -16, 66, 40, 6);
+        ctx.fill();
+        // Cute rounded thumbs resting cleanly ON the front edges of tablet
+        ctx.fillStyle = '#EBC29B';
+        ctx.beginPath();
+        ctx.ellipse(-34, 6, 8.5, 10, -0.3, 0, Math.PI * 2);
+        ctx.ellipse(34, 6 - Math.max(0, tapOffset * 0.5), 8.5, 10, 0.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      } else {
+        // Outstretched joyful arms while running outside!
+        const lift = -46 * armRaise;
+        drawArm(-44, 16, -86, 22 + lift, '#288983', '#EBC29B');
+        drawArm(44, 16, 86, 22 + lift, '#288983', '#EBC29B');
+      }
+
+      ctx.restore(); // end torso
+      ctx.restore();
+    }
+
+    function drawLeg(x1, y1, x2, y2) {
+      ctx.save();
+      ctx.strokeStyle = '#385C73';
+      ctx.lineWidth = 22;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.fillStyle = '#E8A54B';
+      ctx.beginPath();
+      ctx.ellipse(x2 + 6, y2 + 6, 17, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawArm(x1, y1, x2, y2, sleeveColor, handColor) {
+      ctx.save();
+      ctx.strokeStyle = sleeveColor;
+      ctx.lineWidth = 21;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.fillStyle = handColor;
+      ctx.beginPath();
+      ctx.arc(x2, y2, 11.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawParent(opts) {
+      const { x, y, role = 'mom', scale = 1, t, alpha = 1, wave = 0, walkPhase = 0, handReach = 0 } = opts;
+      if (alpha <= 0.01) return;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+
+      const breathe = Math.sin(t * 1.8 + (role === 'mom' ? 0 : 1.3)) * 3;
+      const blink = computeBlink(t, role === 'mom' ? 1.9 : 3.2);
+      const bob = Math.abs(Math.sin(walkPhase)) * -5;
+
+      drawSoftShadow(0, 178, 56, 13, 0.14);
+
+      // Legs / dress hem
+      if (role === 'mom') {
+        ctx.fillStyle = '#537E87';
+        ctx.beginPath();
+        ctx.moveTo(-46, 86);
+        ctx.lineTo(46, 86);
+        ctx.lineTo(58, 168);
+        ctx.quadraticCurveTo(0, 178, -58, 168);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        const swing = Math.sin(walkPhase) * 14;
+        drawLeg(-20, 96, -20 - swing, 168);
+        drawLeg(20, 96, 20 + swing, 168);
+      }
+
+      ctx.save();
+      ctx.translate(0, breathe * 0.5 + bob);
+
+      // Warm cozy cardigan / sweater
+      ctx.fillStyle = role === 'mom' ? '#E4A869' : '#5882A3';
+      roundRectPath(-58, -14, 116, 118, 46);
+      ctx.fill();
+      // Inner cream shirt stripe
+      ctx.fillStyle = '#F7EFE1';
+      roundRectPath(-20, -10, 40, 108, 16);
+      ctx.fill();
+
+      // Head
+      ctx.save();
+      ctx.translate(0, -64);
+
+      if (role === 'mom') {
+        // Soft draped cream-teal headscarf (storybook graceful warmth)
+        ctx.fillStyle = '#6DB0AE';
+        ctx.beginPath();
+        ctx.ellipse(0, 6, 56, 62, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#89C4C1';
+        ctx.beginPath();
+        ctx.ellipse(-6, -28, 36, 22, -0.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Face
+      ctx.fillStyle = role === 'mom' ? '#E9BE96' : '#E2B48D';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 44, 46, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (role === 'dad') {
+        // Soft warm dark hair
+        ctx.fillStyle = '#47362E';
+        ctx.beginPath();
+        ctx.arc(0, -14, 46, Math.PI * 0.96, Math.PI * 2.04);
+        ctx.quadraticCurveTo(36, -6, 24, -14);
+        ctx.quadraticCurveTo(0, -26, -28, -12);
+        ctx.closePath();
+        ctx.fill();
+        // Friendly round glasses
+        ctx.strokeStyle = '#33525C';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(-16, 0, 12, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(16, 0, 12, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(-4, 0); ctx.lineTo(4, 0);
+        ctx.stroke();
+      }
+
+      // Rosy cheeks
+      ctx.fillStyle = rgba(PALETTE.cheek, 0.25);
+      ctx.beginPath();
+      ctx.ellipse(-25, 13, 9, 5.5, 0, 0, Math.PI * 2);
+      ctx.ellipse(25, 13, 9, 5.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Gentle eyes
+      const eyeOpen = Math.max(0.08, 1 - blink);
+      ctx.fillStyle = '#253D46';
+      [-16, 16].forEach((ex) => {
+        ctx.beginPath();
+        ctx.ellipse(ex, 0, 5.5, 6.2 * eyeOpen, 0, 0, Math.PI * 2);
+        ctx.fill();
+        if (eyeOpen > 0.35) {
+          ctx.fillStyle = '#FFFDF7';
+          ctx.beginPath();
+          ctx.arc(ex - 1.8, -2 * eyeOpen, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#253D46';
+        }
+      });
+
+      // Warm reassuring smile
+      ctx.strokeStyle = '#6D4539';
+      ctx.lineWidth = 3.2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(0, 14, 11, Math.PI * 0.16, Math.PI * 0.84);
+      ctx.stroke();
+      ctx.restore();
+
+      // Arms (comforting reach toward Sami or waving outside)
+      const sleeve = role === 'mom' ? '#E4A869' : '#5882A3';
+      const handCol = role === 'mom' ? '#E9BE96' : '#E2B48D';
+      const waveY = wave ? Math.sin(t * 6.5) * 14 : 0;
+      if (role === 'mom') {
+        drawArm(-48, 18, -72, 62, sleeve, handCol);
+        drawArm(48, 18, 56 + handReach * 32, 60 - wave * 82 + waveY, sleeve, handCol);
+      } else {
+        drawArm(-48, 18, -56 - handReach * 32, 60 - wave * 82 + waveY, sleeve, handCol);
+        drawArm(48, 18, 72, 62, sleeve, handCol);
+      }
+
+      ctx.restore();
+      ctx.restore();
+    }
+
+    function drawCat(opts) {
+      const { x, y, t, awake = false, jumping = false, facing = 1, scale = 1 } = opts;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale * facing, scale);
+      const bob = jumping ? -Math.abs(Math.sin(t * 6.5)) * 28 : Math.sin(t * 1.9) * 2.5;
+      const tailWag = Math.sin(t * (awake ? 4.2 : 1.5)) * 10;
+
+      // Tail
+      ctx.strokeStyle = PALETTE.catGinger;
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-26, 4 + bob);
+      ctx.quadraticCurveTo(-50, -6 + tailWag, -44, -24 + tailWag * 0.7);
+      ctx.stroke();
+
+      // Fluffy rounded body
+      ctx.fillStyle = PALETTE.catGinger;
+      ctx.beginPath();
+      ctx.ellipse(0, 6 + bob, 32, awake ? 21 : 18, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Cream chest patch
+      ctx.fillStyle = PALETTE.catCream;
+      ctx.beginPath();
+      ctx.ellipse(14, 12 + bob, 14, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Subtle tabby stripes
+      ctx.strokeStyle = PALETTE.catDark;
+      ctx.lineWidth = 3.2;
+      [-8, 2, 12].forEach((sx) => {
+        ctx.beginPath();
+        ctx.moveTo(sx, -11 + bob);
+        ctx.lineTo(sx - 2, -2 + bob);
+        ctx.stroke();
+      });
+
+      // Head
+      ctx.save();
+      ctx.translate(22, awake ? -14 + bob : -3 + bob);
+      ctx.fillStyle = PALETTE.catGinger;
+      // Ears
+      ctx.beginPath();
+      ctx.moveTo(-14, -8); ctx.lineTo(-10, -24); ctx.lineTo(-1, -12);
+      ctx.moveTo(14, -8);  ctx.lineTo(10, -24);  ctx.lineTo(1, -12);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 18, 15, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Eyes
+      ctx.strokeStyle = '#3B2C22';
+      ctx.fillStyle = '#3B2C22';
+      ctx.lineWidth = 2.4;
+      if (awake) {
+        ctx.beginPath();
+        ctx.arc(-6, -2, 2.8, 0, Math.PI * 2);
+        ctx.arc(7, -2, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.arc(-6, -1, 3.5, 0.2, Math.PI - 0.2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(7, -1, 3.5, 0.2, Math.PI - 0.2);
+        ctx.stroke();
+      }
+      // Tiny pink nose
+      ctx.fillStyle = '#E58A8A';
+      ctx.beginPath();
+      ctx.arc(0.5, 3, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // Story Metaphors & Solution Effects (Gentle, Non-Scary, Child-Safe)
+    // =========================================================================
+    function drawExplorationSparkles(t) {
+      const a = smoothstep(3.5, 6.2, t) * (1 - smoothstep(14.0, 16.5, t));
+      if (a <= 0.01) return;
+      ctx.save();
+      ctx.globalAlpha = a;
+      for (let i = 0; i < 6; i++) {
+        const u = ((t * 0.35 + i * 0.17) % 1);
+        const side = i % 2 === 0 ? -1 : 1;
+        const sx = 965 + side * (115 + Math.sin(u * Math.PI + i) * 65 + (i % 3) * 26);
+        const sy = 625 - u * 235;
+        const sc = Math.sin(u * Math.PI);
+        drawStar(sx, sy, 12 * sc, 5 * sc, 5, i % 2 === 0 ? PALETTE.amberBright : PALETTE.tealPale, t + i);
+      }
+      // Cute floating paper airplane arc
+      const p = (t * 0.22) % 1;
+      const px = 980 + p * 230;
+      const py = 590 - Math.sin(p * Math.PI) * 185;
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(-0.45 + p * 0.55);
+      ctx.fillStyle = 'rgba(255, 253, 246, 0.92)';
+      ctx.beginPath();
+      ctx.moveTo(22, 0);
+      ctx.lineTo(-18, -12);
+      ctx.lineTo(-10, 0);
+      ctx.lineTo(-18, 12);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      ctx.restore();
+    }
+
+    function drawPopupMasks(t) {
+      const appear = smoothstep(15.2, 17.5, t);
+      const transformToButterflies = smoothstep(50.2, 53.0, t);
+      const vanish = 1 - smoothstep(52.5, 55.2, t);
+      const fadeSoft = 1 - smoothstep(23.5, 26.5, t) * 0.55; // lingers softly behind scene
+      const alpha = appear * vanish * (transformToButterflies > 0.01 ? 1 : fadeSoft);
+      if (alpha <= 0.01) return;
+
+      const masks = [
+        { ox: -195, oy: -125, col: '#B5AED6', ph: 0.2, ang: -0.14 },
+        { ox: 185,  oy: -145, col: '#EBA695', ph: 1.9, ang: 0.13 },
+        { ox: -20,  oy: -225, col: '#8EB5CF', ph: 3.4, ang: -0.05 }
+      ];
+      masks.forEach((m, idx) => {
+        const pop = easeOutBack(clamp((t - (15.4 + idx * 0.45)) / 0.85));
+        const mx = 965 + m.ox + Math.sin(t * 1.4 + m.ph) * 14 + transformToButterflies * (idx - 1) * 180;
+        const my = 620 + m.oy + Math.cos(t * 1.8 + m.ph) * 12 - transformToButterflies * 210;
+
+        if (transformToButterflies > 0.08) {
+          drawButterfly(mx, my, t * 12 + idx, 1.35 * transformToButterflies, m.col, '#FFF6D8', transformToButterflies * vanish);
+        }
+        const maskAlpha = alpha * (1 - transformToButterflies);
+        if (maskAlpha <= 0.02) return;
+
+        ctx.save();
+        ctx.globalAlpha = maskAlpha;
+        ctx.translate(mx, my);
+        ctx.scale(pop, pop);
+        ctx.rotate(m.ang + Math.sin(t * 1.3 + m.ph) * 0.05);
+
+        // Rounded pop-up card backdrop
+        ctx.fillStyle = 'rgba(255, 252, 245, 0.9)';
+        roundRectPath(-56, -62, 112, 124, 22);
+        ctx.fill();
+        ctx.strokeStyle = rgba(m.col, 0.8);
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        // Mysterious rounded theatrical mask
+        ctx.fillStyle = m.col;
+        ctx.beginPath();
+        ctx.ellipse(0, -4, 34, 38, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,253,246,0.92)';
+        ctx.beginPath();
+        ctx.ellipse(-12, -10, 6, 8, -0.1, 0, Math.PI * 2);
+        ctx.ellipse(12, -10, 6, 8, 0.1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,253,246,0.92)';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.arc(0, 12, 11, 0.15, Math.PI - 0.15);
+        ctx.stroke();
+
+        // Floating universal "?" glyph
+        ctx.fillStyle = '#385C69';
+        ctx.font = '800 28px "Tajawal", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('?', 0, -44);
+        ctx.restore();
+      });
+    }
+
+    function drawPhishingLure(t) {
+      const enter = smoothstep(24.0, 26.2, t);
+      const retract = smoothstep(32.0, 34.4, t);
+      const alpha = enter * (1 - retract);
+      if (alpha <= 0.01) return;
+
+      const dropY = lerp(-180, 415, easeOutCubic(enter)) - retract * 380;
+      const swayX = Math.sin(t * 1.9) * 26;
+      const lx = 1138 + swayX;
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      // Curved silky fishing line from above
+      ctx.strokeStyle = rgba('#F4D594', 0.85);
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(1138, 120);
+      ctx.quadraticCurveTo(1138 + swayX * 0.4, dropY * 0.55, lx, dropY);
+      ctx.stroke();
+
+      ctx.translate(lx, dropY);
+      // Shimmering temptation ripples
+      const rip = (t * 0.9) % 1;
+      ctx.strokeStyle = `rgba(251, 217, 140, ${(1 - rip) * 0.55})`;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, 22, 34 + rip * 44, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Shiny amber gift-box bait
+      ctx.fillStyle = '#F2B24C';
+      roundRectPath(-30, -10, 60, 52, 12);
+      ctx.fill();
+      ctx.fillStyle = '#FFF3CE';
+      ctx.fillRect(-6, -10, 12, 52);
+      ctx.fillRect(-30, 10, 60, 11);
+      // Bow on top
+      ctx.beginPath();
+      ctx.ellipse(-10, -14, 12, 7, -0.4, 0, Math.PI * 2);
+      ctx.ellipse(10, -14, 12, 7, 0.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Subtle curved brass hook peeking beneath the gift box!
+      ctx.strokeStyle = '#6A7B88';
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(0, 42);
+      ctx.lineTo(0, 68);
+      ctx.arc(-14, 68, 14, 0, Math.PI, false);
+      ctx.lineTo(-24, 59);
+      ctx.stroke();
+
+      // Gentle warning "!" sparkle near hook
+      const glint = smoothstep(26.8, 28.0, t);
+      if (glint > 0.05) {
+        ctx.save();
+        ctx.globalAlpha = glint;
+        ctx.fillStyle = '#FFF6DF';
+        ctx.beginPath();
+        ctx.arc(38, -22, 18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#D97B3A';
+        ctx.font = '800 24px "Tajawal", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('!', 38, -21);
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    function drawCyberbullyingShadows(t) {
+      const enter = smoothstep(32.0, 34.8, t);
+      const shieldClear = smoothstep(49.6, 53.0, t);
+      const alpha = enter * (1 - shieldClear);
+      if (alpha <= 0.01) return;
+
+      const driftOut = shieldClear * 260;
+      const clouds = [
+        { x: 690 - driftOut,  y: 350, s: 1.05, ph: 0.4 },
+        { x: 1210 + driftOut, y: 375, s: 1.12, ph: 1.8 },
+        { x: 960,             y: 265 - driftOut * 0.6, s: 1.25, ph: 2.9 }
+      ];
+      clouds.forEach((c, i) => {
+        const cx = c.x + Math.sin(t * 0.8 + c.ph) * 18;
+        const cy = c.y + Math.cos(t * 0.9 + c.ph) * 10;
+        const col = mixHex('#5E6689', '#D9EEF2', shieldClear);
+        drawCloud(cx, cy, c.s, col, alpha * 0.72);
+
+        // Soft speech bubble with sad/unkind squiggle (no harsh words, purely visual)
+        ctx.save();
+        ctx.globalAlpha = alpha * 0.86;
+        ctx.translate(cx, cy + 56 + i * 4);
+        ctx.fillStyle = '#6D7398';
+        roundRectPath(-42, -22, 84, 38, 16);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(-8, 16); ctx.lineTo(0, 27); ctx.lineTo(10, 16);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(232, 236, 248, 0.78)';
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-22, -3);
+        ctx.lineTo(-11, -9);
+        ctx.lineTo(0, 2);
+        ctx.lineTo(11, -9);
+        ctx.lineTo(22, -2);
+        ctx.stroke();
+        ctx.restore();
+      });
+    }
+
+    function drawFatigueMetaphor(t) {
+      const a = smoothstep(39.8, 42.2, t) * (1 - smoothstep(46.8, 49.0, t));
+      if (a <= 0.01) return;
+      ctx.save();
+      ctx.globalAlpha = a;
+
+      // Soft concentric hazy screen-glow rings pulsing around tablet
+      for (let i = 0; i < 3; i++) {
+        const u = ((t * 0.55 + i * 0.33) % 1);
+        ctx.strokeStyle = `rgba(176, 212, 232, ${(1 - u) * 0.45})`;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(965, 650, 65 + u * 210, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Gentle floating sleepy Z motes drifting upward from Sami
+      for (let i = 0; i < 3; i++) {
+        const u = ((t * 0.36 + i * 0.33) % 1);
+        const zx = 1045 + i * 26 + Math.sin(t * 2 + i) * 12;
+        const zy = 530 - u * 165;
+        ctx.fillStyle = rgba('#F4E5BC', Math.sin(u * Math.PI) * 0.9);
+        ctx.font = `800 ${26 + i * 8}px "Tajawal", sans-serif`;
+        ctx.fillText('z', zx, zy);
+      }
+      ctx.restore();
+    }
+
+    function drawGlowingShield(t) {
+      const grow = smoothstep(49.2, 51.6, t);
+      const shrinkOut = smoothstep(55.5, 58.2, t);
+      if (grow <= 0.01 || shrinkOut >= 0.99) return;
+      const alpha = grow * (1 - shrinkOut);
+      const scale = lerp(0.18, 1.0, easeOutBack(grow)) * (1 + shrinkOut * 0.25);
+
+      ctx.save();
+      ctx.translate(965, 575);
+      ctx.scale(scale, scale);
+
+      // Warm golden radial bloom lighting up the family
+      const bloom = ctx.createRadialGradient(0, 0, 20, 0, 0, 390);
+      bloom.addColorStop(0, `rgba(255, 229, 152, ${0.45 * alpha})`);
+      bloom.addColorStop(0.55, `rgba(110, 212, 204, ${0.26 * alpha})`);
+      bloom.addColorStop(1, 'rgba(110, 212, 204, 0)');
+      ctx.fillStyle = bloom;
+      ctx.beginPath();
+      ctx.arc(0, 0, 390, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Expanding protective ring pulse
+      const pulse = (t * 0.65) % 1;
+      ctx.strokeStyle = `rgba(255, 234, 166, ${(1 - pulse) * 0.6 * alpha})`;
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.arc(0, 0, 170 + pulse * 190, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Translucent rounded storybook shield silhouette
+      ctx.globalAlpha = alpha * 0.88;
+      const sGrad = ctx.createLinearGradient(0, -185, 0, 185);
+      sGrad.addColorStop(0, 'rgba(255, 244, 198, 0.44)');
+      sGrad.addColorStop(0.55, 'rgba(115, 212, 204, 0.30)');
+      sGrad.addColorStop(1, 'rgba(241, 174, 71, 0.32)');
+      ctx.fillStyle = sGrad;
+      ctx.strokeStyle = 'rgba(255, 245, 208, 0.92)';
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.moveTo(0, -185);
+      ctx.quadraticCurveTo(95, -162, 160, -124);
+      ctx.quadraticCurveTo(165, 65, 0, 195);
+      ctx.quadraticCurveTo(-165, 65, -160, -124);
+      ctx.quadraticCurveTo(-95, -162, 0, -185);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Twinkling amber accent stars around the shield crest
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2 + t * 0.55;
+        drawStar(Math.cos(a) * 198, Math.sin(a) * 172, 13, 5.5, 5, '#FFF0B8', a);
+      }
+      ctx.restore();
+    }
+
+    function drawPrivacyOverlayCard(t) {
+      const enter = smoothstep(55.8, 57.4, t);
+      const exit = smoothstep(63.0, 64.5, t);
+      const alpha = enter * (1 - exit);
+      if (alpha <= 0.01) return;
+
+      const cardScale = lerp(0.84, 0.88, easeOutBack(enter)) * (1 - exit * 0.12);
+      ctx.save();
+      ctx.translate(970, 268);
+      ctx.scale(cardScale, cardScale);
+      ctx.globalAlpha = alpha;
+
+      // Soft frosted cream card shadow
+      ctx.fillStyle = 'rgba(34, 68, 77, 0.14)';
+      roundRectPath(-250, -158, 500, 326, 36);
+      ctx.fill();
+
+      // Card body
+      ctx.fillStyle = 'rgba(255, 252, 245, 0.96)';
+      roundRectPath(-254, -166, 508, 324, 36);
+      ctx.fill();
+      ctx.strokeStyle = PALETTE.tealSoft;
+      ctx.lineWidth = 6;
+      ctx.stroke();
+
+      // Three minimalist privacy toggle rows (sliding calmly grey → teal!)
+      const rows = [
+        { y: -92, activateAt: 57.2, icon: 'eye' },
+        { y: -22, activateAt: 58.1, icon: 'shield' },
+        { y: 48,  activateAt: 59.0, icon: 'bell' }
+      ];
+      rows.forEach((row) => {
+        const on = smoothstep(row.activateAt, row.activateAt + 0.55, t);
+        // Track placeholder line on left
+        ctx.fillStyle = '#E9E1D0';
+        roundRectPath(-148, row.y - 10, 158, 20, 10);
+        ctx.fill();
+        ctx.fillStyle = rgba(PALETTE.tealSoft, 0.45 * on);
+        roundRectPath(-148, row.y - 10, 158 * on, 20, 10);
+        ctx.fill();
+
+        // Friendly icon badge
+        ctx.fillStyle = mixHex('#DCE6E8', '#D3F0EC', on);
+        ctx.beginPath();
+        ctx.arc(-190, row.y, 24, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = mixHex('#7D959C', PALETTE.teal, on);
+        ctx.lineWidth = 3.2;
+        if (row.icon === 'eye') {
+          ctx.beginPath();
+          ctx.ellipse(-190, row.y, 12, 7, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(-200, row.y + 9); ctx.lineTo(-180, row.y - 9);
+          ctx.stroke();
+        } else if (row.icon === 'shield') {
+          ctx.beginPath();
+          ctx.moveTo(-190, row.y - 12);
+          ctx.lineTo(-179, row.y - 7);
+          ctx.quadraticCurveTo(-179, row.y + 7, -190, row.y + 13);
+          ctx.quadraticCurveTo(-201, row.y + 7, -201, row.y - 7);
+          ctx.closePath();
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.arc(-190, row.y + 1, 9, Math.PI, 0);
+          ctx.lineTo(-178, row.y + 9);
+          ctx.lineTo(-202, row.y + 9);
+          ctx.closePath();
+          ctx.stroke();
+        }
+
+        // Sliding toggle pill
+        ctx.fillStyle = mixHex('#C9D6D9', PALETTE.teal, on);
+        roundRectPath(122, row.y - 20, 86, 40, 20);
+        ctx.fill();
+        ctx.fillStyle = '#FFFDF9';
+        ctx.beginPath();
+        ctx.arc(lerp(142, 188, on), row.y, 15, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Golden padlock clicking gently shut at t=59.8s
+      const lockIn = smoothstep(59.6, 60.4, t);
+      if (lockIn > 0.01) {
+        const locked = smoothstep(60.2, 60.6, t);
+        ctx.save();
+        ctx.translate(0, 118);
+        ctx.scale(easeOutBack(lockIn), easeOutBack(lockIn));
+        // Radiating halo burst when lock clicks shut
+        if (locked > 0.1 && t < 61.6) {
+          const ring = (t - 60.2) / 1.4;
+          ctx.strokeStyle = `rgba(241, 174, 71, ${(1 - ring) * 0.7})`;
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.arc(0, 0, 42 + ring * 68, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        // Shackle
+        ctx.strokeStyle = '#92A8B0';
+        ctx.lineWidth = 9;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(0, -16 - (1 - locked) * 10, 18, Math.PI, 0);
+        ctx.stroke();
+        // Rounded amber body
+        ctx.fillStyle = PALETTE.amber;
+        roundRectPath(-30, -12, 60, 48, 14);
+        ctx.fill();
+        ctx.fillStyle = '#FFF8E2';
+        ctx.beginPath();
+        ctx.arc(0, 9, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillRect(-3, 12, 6, 11);
+        ctx.restore();
+      }
+
+      // Stranger bubble brushed calmly away on the right side (60.8s–63.4s)
+      const strangerIn = smoothstep(60.4, 61.1, t);
+      const brushed = smoothstep(61.5, 62.9, t);
+      if (strangerIn > 0.01 && brushed < 0.99) {
+        const bx = 315 + brushed * 175;
+        const by = -45 - brushed * 65;
+        ctx.save();
+        ctx.globalAlpha = strangerIn * (1 - brushed);
+        ctx.translate(bx, by);
+        ctx.fillStyle = '#B5AED6';
+        ctx.beginPath();
+        ctx.arc(0, 0, 42, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#FFFDF7';
+        ctx.font = '800 32px "Tajawal", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('?', 0, 2);
+        // Calm teal breeze wave brushing it away
+        ctx.strokeStyle = rgba(PALETTE.tealSoft, 0.85);
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-62, 12);
+        ctx.quadraticCurveTo(-36, -4, -18, 10);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    function drawEndingEmblem(t) {
+      const a = smoothstep(73.8, 75.3, t) * (1 - smoothstep(77.3, 78.0, t));
+      if (a <= 0.01) return;
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.translate(W / 2, H * 0.29);
+      const sc = lerp(0.84, 0.96, easeOutCubic(smoothstep(73.8, 75.5, t)));
+      ctx.scale(sc, sc);
+
+      // Soft glowing halo
+      const halo = ctx.createRadialGradient(0, 0, 12, 0, 0, 190);
+      halo.addColorStop(0, 'rgba(255, 245, 205, 0.85)');
+      halo.addColorStop(1, 'rgba(255, 245, 205, 0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(0, 0, 190, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Delicate glowing shield + sun crest
+      ctx.fillStyle = 'rgba(255, 253, 246, 0.92)';
+      ctx.strokeStyle = PALETTE.teal;
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.moveTo(0, -82);
+      ctx.quadraticCurveTo(48, -70, 74, -52);
+      ctx.quadraticCurveTo(76, 30, 0, 88);
+      ctx.quadraticCurveTo(-76, 30, -74, -52);
+      ctx.quadraticCurveTo(-48, -70, 0, -82);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = PALETTE.amber;
+      ctx.beginPath();
+      ctx.arc(0, -4, 24, 0, Math.PI * 2);
+      ctx.fill();
+      for (let i = 0; i < 8; i++) {
+        const ang = (i / 8) * Math.PI * 2 + t * 0.35;
+        ctx.strokeStyle = PALETTE.amber;
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(ang) * 32, -4 + Math.sin(ang) * 32);
+        ctx.lineTo(Math.cos(ang) * 42, -4 + Math.sin(ang) * 42);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // Main Frame Renderer (1920 × 1080 logical 16:9 canvas)
+    // =========================================================================
+    function renderFrame(rawTime, uiOpts = {}) {
+      const t = clamp(rawTime, 0, DURATION);
+      const cam = sampleKeyframes(CAMERA_KEYS, t);
+      const light = getLightingState(t);
+
+      // Base warm cream paper background
+      ctx.fillStyle = PALETTE.cream;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.save();
+      ctx.translate(W / 2, H / 2);
+      ctx.scale(cam.z, cam.z);
+      ctx.translate(-cam.x, -cam.y);
+
+      // Continuous world layers
+      drawLivingRoom(t, light);
+      drawGardenWorld(t);
+
+      // Parents walk out in front once leaving the living room (t >= 63.6s)
+      const walkOut = smoothstep(63.6, 68.5, t);
+      const gardenWalk = smoothstep(64.8, 72.5, t);
+
+      if (t >= 63.6) {
+        const momX = 765 + lerp(0, 1790, gardenWalk);
+        const momY = lerp(520, 693, smoothstep(63.6, 66.2, t));
+        const dadX = 1165 + lerp(0, 1540, gardenWalk);
+        const dadY = lerp(520, 693, smoothstep(63.6, 66.2, t));
+        const isWalking = walkOut > 0.05 && gardenWalk < 0.94;
+        const wave = smoothstep(70.0, 72.0, t);
+
+        drawParent({
+          x: momX, y: momY, role: 'mom', scale: 1.02, t,
+          alpha: 1,
+          walkPhase: isWalking ? t * 7.2 : 0,
+          handReach: 0, wave
+        });
+        drawParent({
+          x: dadX, y: dadY, role: 'dad', scale: 1.05, t,
+          alpha: 1,
+          walkPhase: isWalking ? t * 7.0 + 1.0 : 0,
+          handReach: 0, wave
+        });
+      }
+
+      // Sami — seated smoothly on sofa (0..63.8s), then peacefully walks out into sunlight (63.8..78s)
+      const leaveSofa = smoothstep(63.6, 65.2, t);
+      const samiOut = smoothstep(64.8, 72.8, t);
+      let samiMood = 'curious';
+      if (t >= 15.8 && t < 24.0) samiMood = 'wonder';
+      else if (t >= 24.0 && t < 32.0) samiMood = 'wary';
+      else if (t >= 32.0 && t < 40.0) samiMood = 'sad';
+      else if (t >= 40.0 && t < 47.4) samiMood = 'tired';
+      else if (t >= 47.4 && t < 64.5) samiMood = 'happy';
+      else if (t >= 64.5) samiMood = 'joyful';
+
+      const samiX = lerp(965, 1615, leaveSofa) + lerp(0, 1290, samiOut);
+      const samiY = lerp(646, 702, leaveSofa);
+      const samiTabletGlow =
+        t < 15 ? 0.92 :
+        t < 40 ? 0.72 :
+        t < 47 ? 1.05 :
+        t < 56 ? 1.25 : 0.75;
+
+      drawSami({
+        x: samiX,
+        y: samiY,
+        scale: lerp(1.14, 0.98, leaveSofa),
+        t,
+        mood: samiMood,
+        sitting: leaveSofa < 0.35,
+        holdingTablet: t < 64.5,
+        tabletGlow: samiTabletGlow,
+        facing: 1,
+        walkPhase: samiOut > 0.02 ? t * 8.6 : 0,
+        armRaise: smoothstep(68.0, 70.0, t)
+      });
+
+      // Cozy ginger tabby cat — naps on armrest, wakes to comfort Sami, then bounds joyfully into the meadow!
+      const catLeave = smoothstep(64.6, 72.2, t);
+      const catAwake = t >= 33.8;
+      const catX = lerp(648, 3055, catLeave);
+      const catY = lerp(624, 818, catLeave);
+      drawCat({
+        x: catX,
+        y: catY,
+        t,
+        awake: catAwake,
+        jumping: catLeave > 0.15 && catLeave < 0.99,
+        scale: 1.02
+      });
+
+      // Subtle floating dust motes inside the living room
+      DUST_MOTES.forEach((m) => {
+        const mx = m.x + Math.sin(t * m.sp + m.ph) * 28;
+        const my = m.y + Math.cos(t * m.sp * 0.8 + m.ph) * 22;
+        ctx.fillStyle = `rgba(255, 246, 212, ${m.a * (1 - light.dusk * 0.55)})`;
+        ctx.beginPath();
+        ctx.arc(mx, my, m.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Gentle twilight atmospheric veil in living room during risks/fatigue
+      if (light.dusk > 0.01) {
+        ctx.fillStyle = `rgba(38, 56, 86, ${light.dusk * 0.24})`;
+        ctx.fillRect(-120, -140, 2120, 1260);
+      }
+
+      // Story metaphors & practical solution overlays
+      drawExplorationSparkles(t);
+      drawPopupMasks(t);
+      drawPhishingLure(t);
+      drawCyberbullyingShadows(t);
+      drawFatigueMetaphor(t);
+      drawGlowingShield(t);
+      drawPrivacyOverlayCard(t);
+
+      ctx.restore(); // end world camera
+
+      // Gentle Ending Crest in sky (screen-space)
+      drawEndingEmblem(t);
+
+      // Warm organic storybook paper texture grain composited over entire frame
+      if (paperPattern) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'multiply';
+        ctx.globalAlpha = 0.26;
+        ctx.fillStyle = paperPattern;
+        ctx.fillRect(0, 0, W, H);
+        ctx.restore();
+      }
+
+      // Very subtle warm vignette for cinematic storybook polish
+      const vig = ctx.createRadialGradient(W / 2, H / 2, H * 0.42, W / 2, H / 2, W * 0.66);
+      vig.addColorStop(0, 'rgba(34, 52, 62, 0)');
+      vig.addColorStop(1, `rgba(28, 46, 58, ${0.14 + light.dusk * 0.1})`);
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, W, H);
+
+      // Soft bottom caption readability wash (invisible when calm, subtle only when captions shown)
+      if (uiOpts.showCaptions) {
+        const cap = CAPTIONS_AR.find((c) => t >= c.start && t <= c.end);
+        if (cap) {
+          const capFade = Math.min(smoothstep(cap.start, cap.start + 0.35, t), 1 - smoothstep(cap.end - 0.35, cap.end, t));
+          drawArabicCaption(cap.text, capFade);
+        }
+      }
+
+      // Optional creator Safe-Zone guide (shows bottom 17% RTL caption area)
+      if (uiOpts.showSafeZone) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(232, 155, 60, 0.85)';
+        ctx.setLineDash([12, 10]);
+        ctx.lineWidth = 3;
+        ctx.strokeRect(110, 892, W - 220, 148);
+        ctx.fillStyle = 'rgba(232, 155, 60, 0.12)';
+        ctx.fillRect(110, 892, W - 220, 148);
+        ctx.fillStyle = '#B86A1E';
+        ctx.font = '700 26px "Tajawal", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.direction = 'rtl';
+        ctx.fillText('منطقة أمان الترجمة العربية (17% السفلية)', W / 2, 974);
+        ctx.restore();
+      }
+
+      // Soft opening shimmer only after play starts (so frame t=0 thumbnail is bright & warm!)
+      const fadeIn = isPlaying ? (1 - smoothstep(0.0, 1.0, t)) : 0;
+      const fadeOut = smoothstep(76.8, 78.0, t);
+      const paperVeil = Math.max(fadeIn, fadeOut);
+      if (paperVeil > 0.005) {
+        ctx.fillStyle = rgba(PALETTE.cream, paperVeil);
+        ctx.fillRect(0, 0, W, H);
+      }
+    }
+
+    function drawArabicCaption(text, alpha) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.font = '700 40px "Tajawal", "Segoe UI", Tahoma, sans-serif';
+      ctx.direction = 'rtl';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const padX = 44;
+      const metrics = ctx.measureText(text);
+      const boxW = Math.min(W - 220, metrics.width + padX * 2);
+      const boxH = 82;
+      const bx = (W - boxW) / 2;
+      const by = 924;
+      ctx.fillStyle = 'rgba(28, 56, 66, 0.72)';
+      roundRectPath(bx, by, boxW, boxH, 24);
+      ctx.fill();
+      ctx.fillStyle = '#FFFDF7';
+      ctx.fillText(text, W / 2, by + boxH / 2 + 2);
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // Procedural Web Audio Ambient Soundscape (Synchronized + Exportable!)
+    // =========================================================================
+    let audioCtx = null;
+    let masterGain = null;
+    let mediaDest = null;
+    let isMuted = false;
+    let lastBeatIdx = -1;
+    let activeAmbientOsc = [];
+
+    function initAudio() {
+      if (audioCtx) return;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      audioCtx = new AC();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = isMuted ? 0 : 0.48;
+      masterGain.connect(audioCtx.destination);
+      mediaDest = audioCtx.createMediaStreamDestination();
+      masterGain.connect(mediaDest);
+
+      // Warm subtle ambient felt pad drone (very quiet & soothing)
+      const freqs = [130.81, 196.0, 246.94]; // C3, G3, B3 gentle warm wash
+      const lp = audioCtx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 340;
+      const padGain = audioCtx.createGain();
+      padGain.gain.value = 0.0;
+      lp.connect(padGain);
+      padGain.connect(masterGain);
+
+      freqs.forEach((f) => {
+        const osc = audioCtx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.value = f;
+        osc.connect(lp);
+        osc.start();
+        activeAmbientOsc.push(osc);
+      });
+      activeAmbientOsc.padGain = padGain;
+      activeAmbientOsc.lp = lp;
+    }
+
+    function playTone(freq, dur = 0.75, gainPeak = 0.14, type = 'sine', delay = 0) {
+      if (!audioCtx || isMuted) return;
+      const now = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(gainPeak, now + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(g);
+      g.connect(masterGain);
+      osc.start(now);
+      osc.stop(now + dur + 0.05);
+    }
+
+    function playChirp(startFreq, endFreq, dur = 0.12, delay = 0) {
+      if (!audioCtx || isMuted) return;
+      const now = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(startFreq, now);
+      osc.frequency.exponentialRampToValueAtTime(endFreq, now + dur);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.06, now + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(g);
+      g.connect(masterGain);
+      osc.start(now);
+      osc.stop(now + dur + 0.04);
+    }
+
+    function updateAudioForTime(t, playing) {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const padGain = activeAmbientOsc.padGain;
+      const lp = activeAmbientOsc.lp;
+      if (padGain && lp) {
+        if (!playing || isMuted) {
+          padGain.gain.setTargetAtTime(0.0, now, 0.18);
+          return;
+        }
+        const light = getLightingState(t);
+        padGain.gain.setTargetAtTime(0.085 + (t > 48 ? 0.04 : 0), now, 0.4);
+        lp.frequency.setTargetAtTime(lerp(420, 210, light.dusk), now, 0.5);
+      }
+      if (!playing) return;
+
+      // Step sequencer running calmly at 1.0 beat per second (60 BPM calm storybook pacing!)
+      const beatIdx = Math.floor(t * 1.25);
+      if (beatIdx === lastBeatIdx) return;
+      lastBeatIdx = beatIdx;
+
+      const bt = beatIdx / 1.25;
+      if (bt < 15) {
+        // Act 1: Warm curious kalimba pentatonic (C major / F Lydian)
+        const seq = [261.63, 329.63, 392.0, 493.88, 392.0, 329.63, 293.66, 392.0];
+        playTone(seq[beatIdx % seq.length], 1.1, 0.09, 'triangle');
+        if (beatIdx % 4 === 0) playTone(seq[beatIdx % seq.length] * 0.5, 1.8, 0.06, 'sine');
+      } else if (bt < 24) {
+        // Act 2A: Pop-up masks — gentle mysterious glass plinks
+        const seq = [392.0, 349.23, 311.13, 293.66, 349.23, 261.63];
+        playTone(seq[beatIdx % seq.length], 0.9, 0.075, 'sine');
+        if (beatIdx % 3 === 1) playTone(523.25 * 1.18, 0.55, 0.04, 'triangle', 0.12);
+      } else if (bt < 32) {
+        // Act 2B: Phishing lure — delicate shimmering bell motif
+        const seq = [329.63, 392.0, 466.16, 392.0];
+        playTone(seq[beatIdx % seq.length], 1.0, 0.07, 'sine');
+        if (beatIdx % 4 === 2) playChirp(880, 740, 0.32, 0.05);
+      } else if (bt < 40) {
+        // Act 2C: Cyberbullying shadows — gentle empathetic minor lullaby
+        const seq = [220.0, 261.63, 293.66, 246.94];
+        playTone(seq[beatIdx % seq.length], 1.4, 0.07, 'sine');
+      } else if (bt < 47.4) {
+        // Act 2D: Fatigue — slow quiet music-box & soft wooden clock tick
+        playTone(beatIdx % 2 === 0 ? 1100 : 880, 0.045, 0.03, 'triangle');
+        if (beatIdx % 2 === 0) playTone(261.63, 1.5, 0.05, 'sine');
+      } else if (bt < 56) {
+        // Act 3A: Glowing shield bloom! Warm radiant ascending harp arpeggio
+        const harp = [261.63, 329.63, 392.0, 523.25, 659.25, 783.99];
+        playTone(harp[beatIdx % harp.length], 1.5, 0.11, 'triangle');
+        if (bt >= 49.4 && bt < 51.0) {
+          harp.forEach((n, idx) => playTone(n, 2.0, 0.06, 'sine', idx * 0.09));
+        }
+      } else if (bt < 64) {
+        // Act 3B: Privacy toggle chimes & golden padlock click
+        const seq = [392.0, 493.88, 587.33, 523.25];
+        playTone(seq[beatIdx % seq.length], 0.9, 0.09, 'triangle');
+        if (Math.abs(bt - 57.6) < 0.45) playTone(659.25, 0.4, 0.1, 'sine');
+        if (Math.abs(bt - 58.5) < 0.45) playTone(783.99, 0.4, 0.1, 'sine');
+        if (Math.abs(bt - 59.4) < 0.45) playTone(987.77, 0.45, 0.1, 'sine');
+        if (Math.abs(bt - 60.4) < 0.45) {
+          playTone(523.25, 1.1, 0.12, 'triangle');
+          playTone(1046.5, 1.3, 0.08, 'sine', 0.06);
+        }
+      } else if (bt < 78) {
+        // Act 3C: Stepping outside into sunlight — bright warm chord + gentle birdsong!
+        const sunSeq = [293.66, 392.0, 493.88, 587.33, 659.25, 587.33, 493.88, 523.25];
+        const env = bt > 74 ? Math.max(0.15, (78 - bt) / 4) : 1;
+        playTone(sunSeq[beatIdx % sunSeq.length], 1.25, 0.095 * env, 'triangle');
+        if (beatIdx % 3 === 0 && bt < 74) {
+          playChirp(1650 + (beatIdx % 5) * 140, 2320, 0.11, 0.1);
+          playChirp(2100, 1780, 0.09, 0.25);
+        }
+      }
+    }
+
+    // =========================================================================
+    // Playback Controller (24fps Quantized Animation Clock)
+    // =========================================================================
+    const ui = {
+      playOverlay: document.getElementById('playOverlay'),
+      playBtn: document.getElementById('playBtn'),
+      restartBtn: document.getElementById('restartBtn'),
+      soundBtn: document.getElementById('soundBtn'),
+      captionsBtn: document.getElementById('captionsBtn'),
+      safeZoneBtn: document.getElementById('safeZoneBtn'),
+      fullscreenBtn: document.getElementById('fullscreenBtn'),
+      scrubber: document.getElementById('scrubber'),
+      curLabel: document.getElementById('currentTimeLabel'),
+      chaptersStrip: document.getElementById('chaptersStrip'),
+      exportBtn: document.getElementById('exportWebmBtn'),
+      exportStatus: document.getElementById('exportStatus'),
+      downloadVttBtn: document.getElementById('downloadVttBtn'),
+      downloadSrtBtn: document.getElementById('downloadSrtBtn'),
+      stageWrap: document.getElementById('stageWrap')
+    };
+
+    // Build chapter chips
+    CHAPTERS.forEach((ch) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chapter-chip';
+      btn.dataset.start = String(ch.start);
+      btn.innerHTML = `<small>${ch.time}</small><span>${ch.label}</span>`;
+      btn.addEventListener('click', () => seekTo(ch.start));
+      ui.chaptersStrip.appendChild(btn);
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    const bareMode = params.get('bare') === '1';
+    if (bareMode) document.body.classList.add('bare-mode');
+
+    let isPlaying = false;
+    let filmTime = clamp(parseFloat(params.get('t') || '0') || 0, 0, DURATION);
+    let showCaptions = params.get('captions') === '1';
+    let showSafeZone = params.get('safezone') === '1';
+    let lastPerf = 0;
+    let rafId = null;
+    let lastDrawnFrame = -1;
+    let activeRecorder = null;
+
+    if (showCaptions) ui.captionsBtn.classList.add('active');
+    if (showSafeZone) ui.safeZoneBtn.classList.add('active');
+
+    function fmtTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    function syncUI() {
+      ui.curLabel.textContent = fmtTime(filmTime);
+      ui.scrubber.value = String(filmTime);
+      ui.scrubber.style.setProperty('--progress', `${(filmTime / DURATION) * 100}%`);
+      ui.playBtn.textContent = isPlaying ? '⏸ إيقاف مؤقت' : (filmTime >= DURATION - 0.05 ? '↺ إعادة التشغيل' : '▶ تشغيل');
+      ui.playOverlay.classList.toggle('hidden', isPlaying || bareMode);
+      const chips = ui.chaptersStrip.querySelectorAll('.chapter-chip');
+      chips.forEach((chip, i) => {
+        const ch = CHAPTERS[i];
+        chip.classList.toggle('current', filmTime >= ch.start && (filmTime < ch.end || (i === CHAPTERS.length - 1 && filmTime <= DURATION)));
+      });
+    }
+
+    function seekTo(t) {
+      filmTime = clamp(t, 0, DURATION);
+      lastBeatIdx = Math.floor(filmTime * 1.25) - 1;
+      lastDrawnFrame = -1;
+      renderFrame(filmTime, { showCaptions, showSafeZone });
+      syncUI();
+    }
+
+    function togglePlay() {
+      initAudio();
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      if (filmTime >= DURATION - 0.08) seekTo(0);
+      isPlaying = !isPlaying;
+      if (isPlaying) {
+        lastPerf = performance.now();
+        scheduleTick();
+      }
+      updateAudioForTime(filmTime, isPlaying);
+      syncUI();
+    }
+
+    function scheduleTick() {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function tick(now) {
+      if (isPlaying) {
+        const dt = Math.min(0.1, (now - lastPerf) / 1000);
+        lastPerf = now;
+        filmTime = Math.min(DURATION, filmTime + dt);
+
+        // Quantize visual draw strictly to 24fps film cadence
+        const frameIdx = Math.floor(filmTime * FPS);
+        if (frameIdx !== lastDrawnFrame) {
+          lastDrawnFrame = frameIdx;
+          renderFrame(frameIdx / FPS, { showCaptions, showSafeZone });
+        }
+        updateAudioForTime(filmTime, true);
+        syncUI();
+
+        if (filmTime >= DURATION) {
+          isPlaying = false;
+          updateAudioForTime(filmTime, false);
+          if (activeRecorder && activeRecorder.state === 'recording') {
+            activeRecorder.stop();
+          }
+          syncUI();
+          return;
+        }
+        scheduleTick();
+      }
+    }
+
+    ui.playOverlay.addEventListener('click', togglePlay);
+    ui.playOverlay.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); togglePlay(); }
+    });
+    canvas.addEventListener('click', togglePlay);
+    ui.playBtn.addEventListener('click', togglePlay);
+    ui.restartBtn.addEventListener('click', () => { seekTo(0); if (!isPlaying) togglePlay(); });
+
+    ui.scrubber.addEventListener('input', (e) => {
+      seekTo(parseFloat(e.target.value));
+    });
+
+    ui.soundBtn.addEventListener('click', () => {
+      isMuted = !isMuted;
+      ui.soundBtn.classList.toggle('active', !isMuted);
+      ui.soundBtn.textContent = isMuted ? '🔇 مكتوم' : '🔊 الصوت';
+      if (masterGain && audioCtx) {
+        masterGain.gain.setTargetAtTime(isMuted ? 0 : 0.48, audioCtx.currentTime, 0.08);
+      }
+    });
+
+    ui.captionsBtn.addEventListener('click', () => {
+      showCaptions = !showCaptions;
+      ui.captionsBtn.classList.toggle('active', showCaptions);
+      renderFrame(filmTime, { showCaptions, showSafeZone });
+    });
+
+    ui.safeZoneBtn.addEventListener('click', () => {
+      showSafeZone = !showSafeZone;
+      ui.safeZoneBtn.classList.toggle('active', showSafeZone);
+      renderFrame(filmTime, { showCaptions, showSafeZone });
+    });
+
+    ui.fullscreenBtn.addEventListener('click', () => {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else ui.stageWrap.requestFullscreen?.();
+    });
+
+    // Export RTL Arabic subtitles (VTT & SRT)
+    function fmtSubTime(sec, sep = '.') {
+      const ms = Math.round((sec % 1) * 1000);
+      const total = Math.floor(sec);
+      const h = Math.floor(total / 3600);
+      const m = Math.floor((total % 3600) / 60);
+      const s = total % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}${sep}${String(ms).padStart(3, '0')}`;
+    }
+
+    function downloadText(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    ui.downloadVttBtn.addEventListener('click', () => {
+      let out = 'WEBVTT\n\n';
+      CAPTIONS_AR.forEach((c, i) => {
+        out += `${i + 1}\n${fmtSubTime(c.start, '.')} --> ${fmtSubTime(c.end, '.')} align:center line:88%\n\u202B${c.text}\u202C\n\n`;
+      });
+      downloadText('online-safety-captions.ar.vtt', out, 'text/vtt;charset=utf-8');
+    });
+
+    ui.downloadSrtBtn.addEventListener('click', () => {
+      let out = '';
+      CAPTIONS_AR.forEach((c, i) => {
+        out += `${i + 1}\n${fmtSubTime(c.start, ',')} --> ${fmtSubTime(c.end, ',')}\n\u202B${c.text}\u202C\n\n`;
+      });
+      downloadText('online-safety-captions.ar.srt', out, 'application/x-subrip;charset=utf-8');
+    });
+
+    // Native 24fps 16:9 WebM Video Export with synchronized Web Audio soundtrack!
+    ui.exportBtn.addEventListener('click', () => {
+      if (typeof MediaRecorder === 'undefined' || !canvas.captureStream) {
+        ui.exportStatus.textContent = 'المتصفح الحالي لا يدعم تصدير الفيديو المباشر. جرّب فتح الصفحة عبر Chrome أو Edge.';
+        return;
+      }
+      initAudio();
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+
+      const videoStream = canvas.captureStream(FPS);
+      const tracks = [...videoStream.getVideoTracks()];
+      if (mediaDest) tracks.push(...mediaDest.stream.getAudioTracks());
+      const combined = new MediaStream(tracks);
+
+      const mimeCandidates = [
+        'video/webm;codecs=vp9,opus',
+        'video/webm;codecs=vp8,opus',
+        'video/webm'
+      ];
+      const mimeType = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) || '';
+      const chunks = [];
+      try {
+        activeRecorder = new MediaRecorder(combined, mimeType ? { mimeType, videoBitsPerSecond: 6000000 } : undefined);
+      } catch (err) {
+        ui.exportStatus.textContent = 'تعذر بدء مسجّل الفيديو: ' + err.message;
+        return;
+      }
+
+      activeRecorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
+      activeRecorder.onstop = () => {
+        const blob = new Blob(chunks, { type: 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'digital-safety-story-16x9-24fps.webm';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        ui.exportBtn.disabled = false;
+        ui.exportStatus.textContent = '✅ اكتمل تصدير الفيديو (WebM • 16:9 • 24fps) مع الصوت المحيطي!';
+      };
+
+      ui.exportBtn.disabled = true;
+      ui.exportStatus.textContent = '⏺ جارٍ تسجيل الفيلم بالكامل (01:18)… يُرجى إبقاء هذه الصفحة مفتوحة حتى ينتهي.';
+      seekTo(0);
+      isPlaying = true;
+      lastPerf = performance.now();
+      activeRecorder.start(250);
+      scheduleTick();
+      syncUI();
+    });
+
+    // Expose deterministic seek hook for automated frame verification
+    window.__FILM__ = {
+      seek: (t) => { isPlaying = false; seekTo(t); },
+      render: (t, opts) => { renderFrame(t, opts || { showCaptions, showSafeZone }); },
+      duration: DURATION,
+      fps: FPS
+    };
+
+    // Initial render
+    renderFrame(filmTime, { showCaptions, showSafeZone });
+    syncUI();
+  })();
+  </script>
+</body>
+</html>
